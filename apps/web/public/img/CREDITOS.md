@@ -1,5 +1,23 @@
 # Créditos de imágenes
 
+## Optimización y variantes para celular (2026-11-30, #155)
+
+Sin imágenes nuevas: mismo contenido, recodificado para que ningún WebP pase de
+200 KB y para servir 800 px en celular vía `srcset`. Pillow, WebP `method=6`,
+remuestreo LANCZOS. El peso total de `public/img/*.webp` bajó de 2 139 048 a
+2 105 836 bytes contando las variantes. Regeneración pendiente:
+[prompts-campo.md](../../../../docs/design/home/prompts-campo.md).
+
+| Archivo | Cambio | Peso |
+|---|---|---|
+| `home-paisaje-ia.webp` | Recodificado, calidad 72 | 224 → 168 KB |
+| `home-corral-ia.webp` | Recodificado, calidad 76 | 207 → 167 KB |
+| `mqb-atras-ia.webp` | Recodificado, calidad 72 | 212 → 167 KB |
+| `mqb-equipo-ia.webp` | Recodificado, calidad 68 | 237 → 165 KB |
+| `mqb-venta-ia.webp` | Recodificado, calidad 60 | 251 → 165 KB |
+| `seccion-hato.webp` | Recodificado, calidad 60 (misma licencia CC BY 2.0) | 187 → 168 KB |
+| `*-800.webp` | Variante de 800 px de ancho, derivada del archivo anterior sin recodificar: `home-paisaje-ia`, `home-corral-v2-ia` y los cuatro `mqb-*` | 37–53 KB |
+
 ## Carrusel "Más que una báscula" (2026-10-27)
 
 Cuatro ilustraciones generadas con Codex CLI (image_gen) para el carrusel de la

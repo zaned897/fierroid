@@ -11,8 +11,17 @@ import { imagenes } from "./img/index.js";
  * `width` y `height` salen del índice y son las medidas reales del archivo.
  * Sin ellas el navegador no reserva el hueco y el texto salta cuando la
  * imagen carga — que en el corral, con señal mala, es todo el rato.
+ *
+ * Si la entrada trae `srcset`, el celular baja la variante de 800 px. `sizes`
+ * por defecto es la tarjeta del home: ancho completo en celular, media
+ * columna en escritorio.
  */
-export default function Foto({ nombre, className = "", pie = "" }) {
+export default function Foto({
+  nombre,
+  className = "",
+  pie = "",
+  sizes = "(max-width: 760px) 100vw, 50vw",
+}) {
   const img = imagenes[nombre];
 
   if (!img) {
@@ -29,6 +38,8 @@ export default function Foto({ nombre, className = "", pie = "" }) {
     <figure className={`foto ${className}`.trim()}>
       <img
         src={img.src}
+        srcSet={img.srcset}
+        sizes={img.srcset ? sizes : undefined}
         width={img.width}
         height={img.height}
         alt={img.alt}
