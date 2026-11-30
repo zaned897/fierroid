@@ -10,11 +10,15 @@
  * licencia lo pide (CC BY), la atribución debe verse en la página, no solo en
  * CREDITOS.md. Los archivos viven en `public/img/` y su trazabilidad en
  * `public/img/CREDITOS.md`.
+ *
+ * `srcset` (opcional) lista la variante de 800 px para celular y el original;
+ * el componente que pinta la imagen pone `sizes` según su maquetación.
  */
 
 export const imagenes = {
   "mqb-atras-ia": {
     src: "/img/mqb-atras-ia.webp",
+    srcset: "/img/mqb-atras-ia-800.webp 800w, /img/mqb-atras-ia.webp 1920w",
     width: 1920,
     height: 1080,
     alt: "Un novillo flaco de raza cebú con arete amarillo, apartado del resto del lote en el corral",
@@ -25,6 +29,7 @@ export const imagenes = {
   },
   "mqb-venta-ia": {
     src: "/img/mqb-venta-ia.webp",
+    srcset: "/img/mqb-venta-ia-800.webp 800w, /img/mqb-venta-ia.webp 1920w",
     width: 1920,
     height: 1080,
     alt: "Lote de novillos de engorda en un corral con la rampa de embarque al fondo, al amanecer",
@@ -35,6 +40,7 @@ export const imagenes = {
   },
   "mqb-equipo-ia": {
     src: "/img/mqb-equipo-ia.webp",
+    srcset: "/img/mqb-equipo-ia-800.webp 800w, /img/mqb-equipo-ia.webp 1920w",
     width: 1920,
     height: 1080,
     alt: "Ganadero de espaldas con sombrero y celular junto a un corral de piedra y una puerta de madera en Zacatecas, con ganado al fondo y una caja electrónica con antena en un poste al atardecer",
@@ -45,6 +51,7 @@ export const imagenes = {
   },
   "mqb-comprador-ia": {
     src: "/img/mqb-comprador-ia.webp",
+    srcset: "/img/mqb-comprador-ia-800.webp 800w, /img/mqb-comprador-ia.webp 1920w",
     width: 1920,
     height: 1080,
     alt: "Dos ganaderos recargados en la cerca del corral miran el lote; uno sostiene un celular",
@@ -55,6 +62,7 @@ export const imagenes = {
   },
   "home-corral-v2-ia": {
     src: "/img/home-corral-v2-ia.webp",
+    srcset: "/img/home-corral-v2-ia-800.webp 800w, /img/home-corral-v2-ia.webp 1448w",
     width: 1448,
     height: 1086,
     alt: "Ganadero consultando su celular junto a un bovino con arete en la manga de manejo",
@@ -65,6 +73,7 @@ export const imagenes = {
   },
   "home-paisaje-ia": {
     src: "/img/home-paisaje-ia.webp",
+    srcset: "/img/home-paisaje-ia-800.webp 800w, /img/home-paisaje-ia.webp 1536w",
     width: 1536,
     height: 1024,
     alt: "Ganado en un potrero con cercas, árboles y montañas al fondo",

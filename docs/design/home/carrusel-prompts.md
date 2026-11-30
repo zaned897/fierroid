@@ -1,5 +1,13 @@
 # Carrusel «Más que una báscula» — prompts de las imágenes
 
+> **Reglas de personas (#156, 2026-11-30).** Al regenerar o escribir un prompt
+> nuevo con personas: de espaldas, de perfil lejano o sentadas, trabajando o
+> descansando; nunca mirando a cámara ni con sonrisas posadas; ropa y equipo de
+> trabajo con uso (sombrero de palma o gorra gastada, camisa de manga larga,
+> chaleco, botas con tierra); gente común de rancho, edades y complexiones
+> variadas, no modelos. Guía completa: [guia-visual-campo.md](guia-visual-campo.md);
+> prompts vigentes: [prompts-campo.md](prompts-campo.md).
+
 - **Herramienta:** Codex CLI 0.163.0 (generación de imágenes integrada, `image_gen`), en sandbox `workspace-write`.
 - **Fecha:** 2026-10-26.
 - **Salida original:** 1672×941 PNG; reescalada a 1920×1080 y convertida a WebP calidad 80 (Pillow, LANCZOS). Originales fuera del repo.
