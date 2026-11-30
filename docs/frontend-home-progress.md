@@ -149,3 +149,21 @@ Diseño aprobado: https://claude.ai/artifact/LS3Vcw3zrJK2aaxNZJMCP6 (#88, #89, #
 Medido con Playwright sobre `vite preview`: alto en celular (390 px) de 9,856
 a 7,521 px; escritorio (1280 px) de 7,517 a 5,979 px. Sin desbordamiento
 horizontal. `pnpm lint` y `pnpm build` pasan.
+
+## 2026-11-30 — Portada a sangre (#153)
+
+Dirección 1 aprobada el 2026-11-12: foto a toda la primera pantalla, título +
+frase + «Unirme a la lista» abajo a la izquierda, tarjeta de ejemplo abajo a
+la derecha (arriba en celular). Sellos con icono en una banda bajo la portada.
+CSS de la portada consolidado en un solo bloque de `styles.css` (había cinco
+que se sobrescribían).
+
+Medido con Chrome sobre un bundle esbuild del `Home.jsx` real (sin Vite: la
+sesión no tenía red para `pnpm install`), 375 × 667 y 1440 × 900: la portada
+mide la pantalla menos la barra, la acción queda visible sin scroll, 22
+palabras visibles, sin desbordamiento, sin animaciones con movimiento
+reducido. LCP aproximado con 4× CPU y 4G lenta, gzip: ≈ 1.5 s (no es
+Lighthouse). Capturas: `design/home/hero-153-375.webp`, `hero-153-1440.webp`.
+
+Pendiente: `pnpm lint && pnpm build` y Lighthouse móvil en la preview; foto
+nueva de campo cuando llegue #155.

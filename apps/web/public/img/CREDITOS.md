@@ -31,6 +31,7 @@ paisaje generado como fondo; no es una captura de datos de clientes.
 | `home-consulta-ia.png` | OpenAI image_gen, generación para Fierro | 1536 × 1024 | Consulta del celular |
 
 El archivo home-paisaje-ia.webp es un derivado WebP optimizado (1536 × 1024) del PNG de paisaje para servirlo en la portada.
+home-paisaje-ia-800.webp (800 × 533, calidad 74, 2026-11-30) es su variante para el `srcset` de la portada en celular (#153).
 Los archivos home-corral-ia.webp y home-consulta-ia.webp son derivados WebP optimizados de sus PNG para la sección Beneficios.
 
 Son ilustraciones fotorrealistas generadas por IA, no fotografías documentales
