@@ -340,8 +340,11 @@ gcloud iam service-accounts create fierro-deployer --project $PROJECT --display-
 
 # El puente con GitHub. La condicion acepta solo este repo (por id, que no
 # cambia si alguien crea otro repo con el mismo nombre) y solo los dos environments.
+# Se usa el claim `environment` y no `sub`: el formato de `sub` puede cambiar
+# (GitHub permite personalizarlo) y entonces Google rechaza el token con
+# "rejected by the attribute condition".
 gcloud iam workload-identity-pools create github --project $PROJECT --location global --display-name "GitHub Actions"
-gcloud iam workload-identity-pools providers create-oidc fierroid --project $PROJECT --location global --workload-identity-pool github --issuer-uri "https://token.actions.githubusercontent.com" --attribute-mapping "google.subject=assertion.sub,attribute.repository=assertion.repository" --attribute-condition "assertion.repository_id == '1344345774' && assertion.sub in ['repo:zaned897/fierroid:environment:stage', 'repo:zaned897/fierroid:environment:production']"
+gcloud iam workload-identity-pools providers create-oidc fierroid --project $PROJECT --location global --workload-identity-pool github --issuer-uri "https://token.actions.githubusercontent.com" --attribute-mapping "google.subject=assertion.sub,attribute.repository=assertion.repository,attribute.repository_id=assertion.repository_id,attribute.environment=assertion.environment" --attribute-condition "assertion.repository_id == '1344345774' && assertion.environment in ['stage', 'production']"
 
 gcloud iam service-accounts add-iam-policy-binding $SA --project $PROJECT --role roles/iam.workloadIdentityUser --member "principalSet://iam.googleapis.com/projects/$NUM/locations/global/workloadIdentityPools/github/attribute.repository/zaned897/fierroid"
 
