@@ -12,6 +12,26 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <title>Fierro</title>
+    <!-- La foto de la portada es el LCP del home, pero la pinta React: sin
+         esto no se pide hasta que corre el bundle. Solo se adelanta si se va
+         a ver el home (ruta / y sin sesión), para que el panel no la baje.
+         La llave es STORAGE_KEY de src/auth.js; las URLs, las de Home.jsx. -->
+    <script>
+      try {
+        if (location.pathname === "/" && !localStorage.getItem("fierro.session")) {
+          var l = document.createElement("link");
+          l.rel = "preload";
+          l.as = "image";
+          l.href = "/img/home-paisaje-ia.webp";
+          l.setAttribute("imagesrcset", "/img/home-paisaje-ia-800.webp 800w, /img/home-paisaje-ia.webp 1536w");
+          l.setAttribute("imagesizes", "100vw");
+          l.setAttribute("fetchpriority", "high");
+          document.head.appendChild(l);
+        }
+      } catch (e) {
+        // Sin localStorage no se adelanta nada; la portada carga igual.
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
