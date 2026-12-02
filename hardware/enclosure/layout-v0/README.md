@@ -11,9 +11,10 @@ Primera propuesta de cómo van acomodados el router, la Raspberry Pi, la fuente,
 |---|---|
 | `layout-v0.step` | Modelo neutro STEP AP214, en mm. 13 sólidos: 5 paredes del gabinete (sin puerta), la placa de montaje y las 7 piezas. Cada sólido lleva el nombre de la pieza. |
 | `layout-v0.pdf` | Plano A3 con vista frontal (desde la puerta), superior y lateral derecha, acotadas en mm, más el cuadro de datos. |
+| `importacion-solidworks.png` | Evidencia: el STEP abierto en SOLIDWORKS Premium 2025 SP5.0, con el diagnóstico de importación limpio y los 13 sólidos con su nombre. |
 | `layout_v0.py` | Script que genera los dos archivos desde una sola tabla de medidas. Para corregir una medida, se cambia en `PIEZAS` y se corre `python3 layout_v0.py` (solo requiere matplotlib). |
 
-**Con qué se hizo:** no se usó un CAD nativo. El STEP lo escribe el script, en Python 3.13; el PDF se dibuja con matplotlib 3.11. El STEP se revisó por estructura: caras orientadas hacia afuera, cada arista usada una vez en cada sentido, todas las referencias resueltas y texto ASCII. Pendiente: abrirlo en SolidWorks antes de fusionar, para confirmar que importa los 13 sólidos (ver la lista de revisión al final). El archivo nativo es opcional según el issue; si se sigue modelando en SolidWorks, el `.SLDPRT`/`.SLDASM` puede agregarse aquí.
+**Con qué se hizo:** no se usó un CAD nativo. El STEP lo escribe el script, en Python 3.13; el PDF se dibuja con matplotlib 3.11. El STEP se revisó por estructura: caras orientadas hacia afuera, cada arista usada una vez en cada sentido, todas las referencias resueltas y texto ASCII. **Comprobado en SOLIDWORKS Premium 2025 SP5.0 (2026-12-02):** importa como pieza con *Solid Bodies (13)*, cada sólido con su nombre y unidades MMGS. *Import Diagnostics* reporta 0 caras defectuosas y 0 huecos entre caras (ver `importacion-solidworks.png`). El archivo nativo es opcional según el issue; si se sigue modelando en SolidWorks, el `.SLDPRT`/`.SLDASM` puede agregarse aquí.
 
 ## Gabinete usado
 
@@ -81,6 +82,6 @@ Todos los cables entran por la **compuerta inferior atornillable** del gabinete,
 
 ## Lista de revisión antes de fusionar
 
-- [ ] Abrir `layout-v0.step` en SolidWorks (u otro CAD) y confirmar que importa los 13 sólidos en mm.
+- [x] Abrir `layout-v0.step` en SolidWorks y confirmar que importa los 13 sólidos en mm (SOLIDWORKS 2025 SP5.0: 13 sólidos, 0 caras defectuosas, 0 huecos).
 - [ ] Medir la placa de montaje real del PST-3040-20P y, si difiere de 286 × 310, corregir `PLACA_W`/`PLACA_H` y regenerar.
 - [ ] Respuestas de Eduardo a las preguntas 1 a 4: pueden cambiar piezas del layout.
