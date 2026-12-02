@@ -10,6 +10,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 
 from fierro_device import __version__
+from fierro_device.aparte import Indicador, IndicadorLog, cargar_rangos, indicar
 from fierro_device.backoff import Backoff, guardar_estado
 from fierro_device.config import ConfigError, load_config
 from fierro_device.hardware import build_hardware
@@ -48,6 +49,9 @@ class Agent:
             mock_interval_s=settings.mock_interval_s,
         )
         self.sync = CloudSync(settings.api_url, settings.device_id)
+        # Spike #97: corral segun el peso. Se lee una vez al arrancar; sin archivo no hay aparte.
+        self.corrales = cargar_rangos(settings.aparte_rangos_path)
+        self.indicador: Indicador = IndicadorLog()
         self._running = True
         self._started = time.monotonic()
         self._next_sync = 0.0
@@ -100,6 +104,8 @@ class Agent:
                 reading.tag_id,
                 reading.weight_kg,
             )
+            # Despues del commit en la outbox: el indicador nunca toca la captura.
+            indicar(self.indicador, self.corrales, reading.tag_id, reading.weight_kg)
             return reading
         logger.warning("duplicate event_id locally: %s", reading.event_id)
         return None
