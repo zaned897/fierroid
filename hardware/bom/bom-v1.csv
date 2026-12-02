@@ -1,0 +1,20 @@
+categoria,componente,numero_parte,fabricante,proveedor,pais_proveedor,precio_unitario_mxn,cantidad,subtotal_mxn,lead_time_dias,fecha_consulta,enlace,estado
+computo,Raspberry Pi (modelo y RAM por confirmar),pendiente,Raspberry Pi Ltd,pendiente,pendiente,pendiente,1,pendiente,pendiente,pendiente,pendiente,pedido
+pesaje,Báscula con indicador y display (salida RS485),pendiente,pendiente,pendiente,pendiente,pendiente,1,pendiente,pendiente,pendiente,pendiente,pedido
+identificacion,Lector fijo FDX-B largo alcance (RS485),pendiente,pendiente,pendiente,pendiente,pendiente,1,pendiente,pendiente,pendiente,pendiente,pedido
+conectividad,Router 4G Tenda (modelo por confirmar),pendiente,Tenda,pendiente,pendiente,pendiente,1,pendiente,pendiente,pendiente,pendiente,pedido
+serial,Adaptador USB-RS485 aislado (báscula y lector),"USB TO RS485/422 (FT232RL+SP485EEN, aislado)",Waveshare,Newegg México,MX,pendiente,2,pendiente,pendiente,2026-12-02,https://www.newegg.com/global/mx-en/p/3C6-00U7-00G37,falta
+energia,"Protección de entrada 12 V (portafusible, fusible, TVS, polaridad inversa)",pendiente,pendiente,pendiente,pendiente,pendiente,1,pendiente,pendiente,2026-12-02,pendiente,falta
+energia,Fuente 12 V 50 W (si la manga tiene 127 VCA),RS-50-12,Mean Well,Cyberpuerta,MX,347.00,1,347.00,pendiente,2026-12-02,https://www.cyberpuerta.mx/Energia/Fuentes-Industriales/Fuentes-Industriales-CD/Mean-Well-Fuente-de-Poder-RS-50-12-12V-50W.html,falta
+computo,Módulo RTC con batería DS3231,pendiente,pendiente,UNIT Electronics (uelectronics.com),MX,pendiente,1,pendiente,pendiente,2026-12-02,https://uelectronics.com/producto/ds3231-modulo-de-tiempo-real-rtc-con-bateria/,falta
+computo,microSD industrial 32 GB,SDCIT2/32GB,Kingston,Newegg México,MX,2992.79,1,2992.79,pendiente,2026-12-02,https://www.newegg.com/global/mx-en/kingston-technology-corp-32gb-microsd/p/0DF-001E-00R47,falta
+conectividad,Antena 4G externa SMA con cable 3 m (conector del router por confirmar),pendiente,pendiente,Syscom,MX,pendiente,2,pendiente,pendiente,2026-12-02,https://www.syscom.mx/productosinfo/165881,falta
+mecanica,Gabinete poliéster IP65 300x400x200 (recomendado en #212),PST-3040-20P,PRECISION,Intercompras,MX,1229.00,1,1229.00,pendiente,2026-12-02,https://intercompras.com/p/gabinete-precision-pst-20p-poliester-ip65-uso-en-intemperie-208920,falta
+mecanica,Placa de montaje 286x310 (incluida con el gabinete),PST-3040-20P,PRECISION,Intercompras,MX,0.00,1,0.00,pendiente,2026-12-02,https://intercompras.com/p/gabinete-precision-pst-20p-poliester-ip65-uso-en-intemperie-208920,falta
+mecanica,Glándula PG9 para cable de 4 a 8 mm,TXG-PG-9,TXPRO,Cyberpuerta,MX,7.00,6,42.00,pendiente,2026-12-02,https://www.cyberpuerta.mx/Computo-Hardware/Cables/Accesorios-para-Cables/Conectores/TxPRO-Conector-Tipo-Glandula-4-8mm-Blanco.html,falta
+mecanica,Membrana de venteo (tapón respirador que conserva IP),pendiente,pendiente,pendiente,pendiente,pendiente,1,pendiente,pendiente,2026-12-02,pendiente,falta
+mecanica,Soporte regulable de antena RFID (diseño en #215),pendiente,Fabricación propia,Taller,pendiente,pendiente,1,pendiente,pendiente,2026-12-02,pendiente,falta
+mecanica,"Tornillería y fijaciones (placa, soporte, poste)",pendiente,pendiente,pendiente,pendiente,pendiente,1,pendiente,pendiente,2026-12-02,pendiente,falta
+mecanica,Sombra / visera para el gabinete,pendiente,pendiente,pendiente,pendiente,pendiente,1,pendiente,pendiente,2026-12-02,pendiente,falta
+mecanica,Ventila 60 mm para gabinete (solo si hace falta ventilación forzada; baja el IP),PST-BC-V60,PRECISION,Intercompras,MX,138.00,2,276.00,pendiente,2026-12-02,https://intercompras.com/p/ventila-precision-pst-bc-v60-mm-gabinetes-tipo-nemaip-compatible-con-207874,opcional
+TOTAL,Costo por estación (solo líneas con precio; ver README),,,,,,,4610.79,,,,
