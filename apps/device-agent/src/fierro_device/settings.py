@@ -35,6 +35,8 @@ class Settings:
     peso_min_kg: float = DEFAULT_PESO_MIN_KG
     cero_kg: float = DEFAULT_CERO_KG
     ventana_tag_s: float = DEFAULT_VENTANA_TAG_S
+    # Spike #97: JSON con la ultima configuracion de corrales recibida. Vacio = sin aparte.
+    aparte_rangos_path: str = ""
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -59,6 +61,7 @@ class Settings:
             peso_min_kg=float(os.getenv("FIERRO_PESO_MIN_KG", str(DEFAULT_PESO_MIN_KG))),
             cero_kg=float(os.getenv("FIERRO_CERO_KG", str(DEFAULT_CERO_KG))),
             ventana_tag_s=float(os.getenv("FIERRO_VENTANA_TAG_S", str(DEFAULT_VENTANA_TAG_S))),
+            aparte_rangos_path=os.getenv("FIERRO_APARTE_RANGOS", ""),
         )
 
     def problems(self) -> list[str]:
