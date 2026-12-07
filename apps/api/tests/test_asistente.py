@@ -72,6 +72,7 @@ def test_responder_envia_resultado_de_herramienta_con_modelo_barato(load_data):
             "herramienta": "resumen_hato",
             "pesajes_revisados": 1,
             "animales": 1,
+            "entradas_diario": None,
             "lectura_incompleta": False,
             "error": None,
         }
@@ -130,6 +131,7 @@ def test_refusal_devuelve_mensaje_fijo_sin_cargar_datos(load_data):
         ),
         "consultas": [],
         "aretes": [],
+        "citas": [],
     }
     load_data.assert_not_called()
 
@@ -196,4 +198,6 @@ def test_pregunta_fuera_de_tema_no_carga_el_hato(load_data):
     load_data.assert_not_called()
     assert len(client.calls) == 1
     assert asistente.FUERA_DE_TEMA in client.calls[0]["system"]
-    assert result == {"respuesta": asistente.FUERA_DE_TEMA, "consultas": [], "aretes": []}
+    assert result == {
+        "respuesta": asistente.FUERA_DE_TEMA, "consultas": [], "aretes": [], "citas": []
+    }
