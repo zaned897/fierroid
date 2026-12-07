@@ -4,7 +4,7 @@ Autor del servidor y reintentos idempotentes por `entry_id`. Las rutas por
 animal (`/v1/animals/{tag_id}/journal`) son una vista del mismo diario.
 """
 
-from datetime import datetime
+from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
 from uuid import UUID, uuid5
 
@@ -184,6 +184,23 @@ def search(
     with psycopg.connect(dsn, row_factory=dict_row) as conn, conn.cursor() as cur:
         cur.execute(sql, [query.strip(), *params, limit])
         return [{**_public(row), "excerpt": row["excerpt"]} for row in cur.fetchall()]
+
+
+def for_assistant(
+    dsn: str, *, org: str, query: str | None, tag: str | None,
+    desde: date | None, hasta: date | None, limit: int,
+) -> list[dict[str, Any]]:
+    """Diario para el asistente (#148): busqueda por texto o, sin texto, lo reciente.
+
+    Dias en UTC, como el resto de la API; `hasta` incluye el dia completo.
+    """
+    start = datetime.combine(desde, time.min, UTC) if desde else None
+    end = datetime.combine(hasta + timedelta(days=1), time.min, UTC) if hasta else None
+    if query:
+        return search(
+            dsn, org=org, query=query, tag=tag, desde=start, hasta=end, limit=limit
+        )
+    return list_journal(dsn, org=org, tag=tag, desde=start, hasta=end, limit=limit)
 
 
 def list_entries(

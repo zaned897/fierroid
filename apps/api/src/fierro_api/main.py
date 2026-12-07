@@ -1057,6 +1057,16 @@ class _DatosHato:
             return []
         return journal.list_entries(settings.dsn, org=self.org, tag=tag_id, limit=10, before=None)
 
+    def diario(
+        self, *, texto: str | None, tag_id: str | None, desde: date | None, hasta: date | None
+    ) -> list[dict[str, Any]]:
+        if not (settings.dsn and self.org):
+            return []
+        return journal.for_assistant(
+            settings.dsn, org=self.org, query=texto, tag=tag_id, desde=desde, hasta=hasta,
+            limit=asistente.MAX_ENTRADAS_DIARIO,
+        )
+
     def dinero(self, tag_id: str) -> dict[str, Any] | None:
         """Las mismas cifras que `GET /v1/animals/{tag_id}/dinero`, con su fuente."""
         if not (settings.dsn and self.org):

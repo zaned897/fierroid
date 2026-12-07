@@ -1,0 +1,20 @@
+{
+  "_nota": "Set de evaluación de #148 sobre el corpus ficticio de #147 (tests/fixtures/journal_search.json). `busqueda` son los argumentos que usa el cliente falso de CI para buscar_diario; el modelo real elige los suyos. `esperada` es la clave de la entrada que la respuesta debe citar; null = el diario no lo tiene.",
+  "preguntas": [
+    {"pregunta": "¿Qué le pasó a la Pinta en la pata?", "busqueda": {"texto": "cojera pata", "tag_id": null}, "esperada": "cojera-pinta"},
+    {"pregunta": "¿A cuáles vacunamos contra brucelosis?", "busqueda": {"texto": "vacuna brucelosis", "tag_id": null}, "esperada": "vacuna-brucelosis"},
+    {"pregunta": "¿Cuándo llegó la sal mineral?", "busqueda": {"texto": "sal mineral", "tag_id": null}, "esperada": "sal-mineral"},
+    {"pregunta": "¿Qué se le arregló a la báscula?", "busqueda": {"texto": "báscula", "tag_id": null}, "esperada": "bascula-reparacion"},
+    {"pregunta": "¿Llovió en el potrero norte?", "busqueda": {"texto": "lluvia potrero", "tag_id": null}, "esperada": "lluvia-potrero"},
+    {"pregunta": "¿Ya desparasitamos a la Colorada?", "busqueda": {"texto": "desparasitación", "tag_id": "colorada"}, "esperada": "desparasitacion"},
+    {"pregunta": "¿Dónde tiene la herida la Colorada?", "busqueda": {"texto": "herida", "tag_id": "colorada"}, "esperada": "herida"},
+    {"pregunta": "¿Qué falla tiene la puerta de la manga?", "busqueda": {"texto": "puerta manga", "tag_id": null}, "esperada": "puerta"},
+    {"pregunta": "¿Cuánto bajó la temperatura en la madrugada?", "busqueda": {"texto": "temperatura madrugada", "tag_id": null}, "esperada": "temperatura"},
+    {"pregunta": "¿Qué le pasó al lector de aretes?", "busqueda": {"texto": "lector aretes", "tag_id": null}, "esperada": "lector"},
+    {"pregunta": "¿Cómo anda de apetito la Pinta?", "busqueda": {"texto": "apetito", "tag_id": "pinta"}, "esperada": "apetito"},
+    {"pregunta": "¿Por qué se paró la bomba del pozo?", "busqueda": {"texto": "bomba pozo", "tag_id": null}, "esperada": "bomba"},
+    {"pregunta": "¿Compramos combustible para el tractor?", "busqueda": {"texto": "combustible tractor", "tag_id": null}, "esperada": "combustible"},
+    {"pregunta": "¿Quién vino a revisar los animales disponibles?", "busqueda": {"texto": "visita comprador", "tag_id": null}, "esperada": "visita"},
+    {"pregunta": "¿Hubo garrapatas en el hato este mes?", "busqueda": {"texto": "garrapatas", "tag_id": null}, "esperada": null}
+  ]
+}
