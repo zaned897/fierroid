@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import base64
 import hmac
-from datetime import UTC, datetime
+import math
+from datetime import UTC, date, datetime, timedelta
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
@@ -15,6 +16,9 @@ from pydantic import AwareDatetime, BaseModel, Field, field_validator
 from fierro_api import __version__, asistente, google_auth, journal, waitlist
 from fierro_api import admin as admin_mod
 from fierro_api import animals as animals_mod
+from fierro_api import demo as demo_mod
+from fierro_api import dinero as cuentas
+from fierro_api import dinero_store as dinero
 from fierro_api.auth import (
     AuthError,
     AuthUser,
@@ -26,8 +30,16 @@ from fierro_api.auth import (
     revoke_api_key,
     user_for_api_key,
 )
+from fierro_api.dinero_models import (
+    Kind,
+    MovementIn,
+    MovementList,
+    MovementOut,
+    PriceHistory,
+    VoidIn,
+)
 from fierro_api.settings import Settings
-from fierro_api.store import build_store
+from fierro_api.store import SALUD_CAMPOS, build_store
 
 settings = Settings.from_env()
 # Antes de tocar la base: en stage o production, una config incompleta aborta
@@ -174,6 +186,37 @@ class HeartbeatIn(BaseModel):
     pending_count: int = 0
     agent_version: str | None = None
     uptime_s: int | None = None
+    # Salud de la estacion (#184). Opcionales: un agente viejo no los manda, y
+    # `null` significa "no aplica o no se pudo leer", nunca 0.
+    disk_used_pct: float | None = Field(default=None, ge=0, le=100)
+    cpu_temp_c: float | None = None
+    # Mascara de 32 bits de `vcgencmd get_throttled`.
+    throttled: int | None = Field(default=None, ge=0, le=0xFFFFFFFF)
+    clock_synced: bool | None = None
+    hw_rev: str | None = None
+    last_sync_ok_at: AwareDatetime | None = None
+    last_error: str | None = None
+
+    @field_validator("disk_used_pct", "cpu_temp_c", mode="before")
+    @classmethod
+    def _sin_nan(cls, valor: Any) -> Any:
+        # NaN/Infinity = lectura que no sirve: null, no 422 (el 422 ni siquiera
+        # se puede serializar con NaN adentro) ni guardarlo (GET /v1/devices
+        # no podria devolverlo).
+        if isinstance(valor, float) and not math.isfinite(valor):
+            return None
+        return valor
+
+    @field_validator("hw_rev", "last_error")
+    @classmethod
+    def _recortar(cls, valor: str | None) -> str | None:
+        # Recortar en vez de rechazar: un 422 tiraria el heartbeat entero, y el
+        # heartbeat es lo unico que dice si la estacion esta viva. Sin \x00:
+        # Postgres no lo acepta en TEXT. Vacio = no reportado.
+        if valor is None:
+            return None
+        valor = valor.replace("\x00", "").strip()[:1000]
+        return valor or None
 
 
 @app.get("/health")
@@ -382,20 +425,27 @@ def logout_all(user: CurrentUser) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 
-def _scope(user: AuthUser) -> str | None:
+def _scope(user: AuthUser, org: str | None = None) -> str | None:
     """Organizacion a la que se acota la consulta. None = sin restringir.
 
-    Solo el superusuario recibe None. Un usuario normal sin organizacion
-    seria un None accidental, es decir acceso total: eso se corta aqui con un
-    403. No ver nada es infinitamente mejor que verlo todo.
+    Solo el superusuario recibe None, y solo si no pide una con `org`. Un
+    usuario normal sin organizacion seria un None accidental, es decir acceso
+    total: eso se corta aqui con un 403. No ver nada es infinitamente mejor
+    que verlo todo.
+
+    Un usuario normal puede pedir con `org` el rancho demo de su cuenta (016).
+    Cualquier otro `org` se ignora y queda en la suya, como siempre: nunca
+    abre una organizacion ajena (ver test_aislamiento).
     """
     if user.is_superuser:
-        return None
+        return org or None
     if not user.org_slug:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Tu cuenta no tiene organizacion asignada. Contacta a un administrador.",
         )
+    if org and org == user.demo_org_slug:
+        return org
     return user.org_slug
 
 
@@ -434,12 +484,139 @@ def _write_scope(user: AuthUser, org: str | None) -> str:
                 detail="Como superusuario, indica la organizacion con ?org=<slug>",
             )
         return org
-    return _scope(user)  # type: ignore[return-value]
+    return _scope(user, org)  # type: ignore[return-value]
+
+
+@app.post("/v1/dinero/movimientos", response_model=MovementOut)
+def post_money(body: MovementIn, user: CurrentUser,
+               org: str | None = Query(default=None)) -> dict[str, Any]:
+    """Captura manual confirmada. Reintentar con el mismo UUID y contenido."""
+    scope = _write_scope(user, org)
+    try:
+        return dinero.add(_require_postgres(), org=scope, author_id=user.id, movement=body)
+    except dinero.MovementConflict as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post("/v1/dinero/movimientos/{movement_id}/anular", response_model=MovementOut)
+def void_money(movement_id: UUID, body: VoidIn, user: CurrentUser,
+               org: str | None = Query(default=None)) -> dict[str, Any]:
+    """Inserta una anulación; conserva la fila original sin cambios."""
+    scope = _write_scope(user, org)
+    try:
+        return dinero.void(_require_postgres(), org=scope, author_id=user.id,
+                           original_id=movement_id, operation=body)
+    except dinero.MovementMissing as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except dinero.MovementConflict as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.get("/v1/dinero/movimientos", response_model=MovementList)
+def get_money(user: CurrentUser, org: str | None = Query(default=None),
+              animal: str | None = Query(default=None),
+              desde: Annotated[date | None, Query()] = None,
+              hasta: Annotated[date | None, Query()] = None,
+              kind: Annotated[Kind | None, Query()] = None,
+              estado: Literal["vigente", "anulado", "anulacion", "todos"] = "vigente",
+              ) -> dict[str, Any]:
+    """Movimientos por fecha de evento, extremos inclusivos. Decimales en texto."""
+    scope = _write_scope(user, org)
+    if desde is not None and hasta is not None and hasta < desde:
+        raise HTTPException(status_code=422, detail="hasta debe ser igual o posterior a desde")
+    return {"movements": dinero.list_movements(
+        _require_postgres(), org=scope, animal=animal, desde=desde, hasta=hasta,
+        kind=kind, estado=estado,
+    )}
+
+
+@app.get("/v1/dinero/precio", response_model=PriceHistory)
+def get_money_price(user: CurrentUser,
+                    org: str | None = Query(default=None)) -> dict[str, Any]:
+    """Último precio confirmado con fecha <= hoy UTC, e historial completo."""
+    return dinero.price(_require_postgres(), org=_write_scope(user, org))
+
+
+# Paginas al leer TODAS las lecturas de una organizacion para las cuentas.
+PAGINA_CUENTAS = 1000
+
+
+def _todas_las_lecturas(org: str, tag_id: str | None = None) -> list[dict[str, Any]]:
+    """Todas, no una pagina (criterio de #79): recorre el cursor hasta el final."""
+    lecturas: list[dict[str, Any]] = []
+    cursor: tuple[str, str] | None = None
+    while True:
+        pagina = store.list_readings(
+            limit=PAGINA_CUENTAS, org_slug=org, tag_id=tag_id, cursor=cursor
+        )
+        lecturas.extend(pagina)
+        if len(pagina) < PAGINA_CUENTAS:
+            return lecturas
+        cursor = (str(pagina[-1]["captured_at"]), str(pagina[-1]["event_id"]))
+
+
+def _hato_cuentas(dsn: str, org: str) -> dict[str, dict[str, Any]]:
+    # Etapa 1: el corral es etiqueta libre del gasto; ningun animal tiene corral
+    # asignado todavia, asi que un gasto de corral queda a la vista sin asignar.
+    return {a["tag_id"]: {"corral": None} for a in animals_mod.list_animals(dsn, org_slug=org)}
+
+
+def _hoy() -> date:
+    return datetime.now(UTC).date()
+
+
+@app.get("/v1/animals/{tag_id}/dinero")
+def get_animal_money(
+    tag_id: str, user: CurrentUser, org: str | None = Query(default=None),
+    dia: Annotated[date | None, Query()] = None,
+) -> dict[str, Any]:
+    """Cuanto vale, cuanto lleva metido y cuanto gana al dia, al cierre de `dia` (UTC)."""
+    dsn = _require_postgres()
+    scope = _write_scope(user, org)
+    try:
+        estado = cuentas.estado_animal(
+            tag_id, dia or _hoy(), _todas_las_lecturas(scope, tag_id),
+            dinero.list_movements(dsn, org=scope), _hato_cuentas(dsn, scope),
+        )
+    except cuentas.AreteDesconocido as exc:
+        raise HTTPException(status_code=404, detail="Animal no encontrado") from exc
+    except ValueError as exc:
+        # Datos contradictorios (dos ventas, venta antes de la compra): se dicen.
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return cuentas.para_json(estado)  # type: ignore[no-any-return]
+
+
+@app.get("/v1/hato/dinero")
+def get_herd_money(
+    user: CurrentUser, org: str | None = Query(default=None),
+    mes: Annotated[str | None, Query(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")] = None,
+) -> dict[str, Any]:
+    """En que se fue el dinero del mes (AAAA-MM) y cada vaca al cierre del mes o de hoy."""
+    dsn = _require_postgres()
+    scope = _write_scope(user, org)
+    hoy = _hoy()
+    desde = date.fromisoformat(f"{mes}-01") if mes else hoy.replace(day=1)
+    if desde > hoy:
+        raise HTTPException(status_code=422, detail="El mes todavia no empieza")
+    siguiente = date(desde.year + desde.month // 12, desde.month % 12 + 1, 1)
+    dia = min(hoy, siguiente - timedelta(days=1))
+    try:
+        resumen = cuentas.dinero_del_hato(
+            desde, dia, _todas_las_lecturas(scope),
+            dinero.list_movements(dsn, org=scope), _hato_cuentas(dsn, scope),
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return cuentas.para_json(resumen)  # type: ignore[no-any-return]
 
 
 @app.get("/v1/animals")
-def get_animals(user: CurrentUser) -> dict[str, Any]:
-    return {"animals": animals_mod.list_animals(_require_postgres(), org_slug=_scope(user))}
+def get_animals(user: CurrentUser, org: str | None = Query(default=None)) -> dict[str, Any]:
+    return {"animals": animals_mod.list_animals(_require_postgres(), org_slug=_scope(user, org))}
 
 
 def _journal_cursor(cursor: str | None) -> tuple[datetime, UUID] | None:
@@ -700,11 +877,12 @@ def get_readings(
     cursor: str | None = Query(default=None),
     device_id: str | None = Query(default=None),
     tag_id: str | None = Query(default=None),
+    org: str | None = Query(default=None),
 ) -> dict[str, Any]:
     """Lecturas de la organizacion del usuario. El superusuario las ve todas."""
     readings = store.list_readings(
         limit=limit,
-        org_slug=_scope(user),
+        org_slug=_scope(user, org),
         device_id=device_id,
         tag_id=tag_id,
         cursor=_decode_cursor(cursor),
@@ -722,13 +900,14 @@ def post_heartbeat(device_id: str, body: HeartbeatIn) -> dict[str, Any]:
         pending_count=body.pending_count,
         agent_version=body.agent_version,
         uptime_s=body.uptime_s,
+        salud=body.model_dump(include=set(SALUD_CAMPOS)),
     )
     return {"ok": True, "device_id": device_id}
 
 
 @app.get("/v1/devices")
-def get_devices(user: CurrentUser) -> dict[str, Any]:
-    return {"devices": store.list_devices(org_slug=_scope(user))}
+def get_devices(user: CurrentUser, org: str | None = Query(default=None)) -> dict[str, Any]:
+    return {"devices": store.list_devices(org_slug=_scope(user, org))}
 
 
 # ---------------------------------------------------------------------------
@@ -752,6 +931,28 @@ def get_orgs(user: SuperUser) -> dict[str, Any]:
 def post_org(body: OrgIn, user: SuperUser) -> dict[str, Any]:
     try:
         return admin_mod.crear_org(_require_postgres(), slug=body.slug, name=body.name)
+    except admin_mod.ErrorDeDatos as exc:
+        raise _datos(exc) from exc
+
+
+@app.post("/v1/orgs/{org_slug}/demo")
+def post_demo(org_slug: str, user: SuperUser) -> dict[str, Any]:
+    """Crea (o devuelve) el rancho demo de una cuenta real. Idempotente."""
+    try:
+        return demo_mod.asegurar_demo(_require_postgres(), org_slug=org_slug)
+    except admin_mod.ErrorDeDatos as exc:
+        raise _datos(exc) from exc
+
+
+@app.delete("/v1/orgs/{org_slug}/demo")
+def delete_demo(org_slug: str, user: SuperUser) -> dict[str, Any]:
+    """Borra el rancho demo de una cuenta con todo su contenido.
+
+    Se niega si alguna estacion del demo tiene pesajes que no son de demo, o
+    si el demo tiene usuarios propios. La respuesta cuenta lo borrado.
+    """
+    try:
+        return demo_mod.purgar_demo(_require_postgres(), org_slug=org_slug)
     except admin_mod.ErrorDeDatos as exc:
         raise _datos(exc) from exc
 
@@ -855,6 +1056,19 @@ class _DatosHato:
         if not (settings.dsn and self.org):
             return []
         return journal.list_entries(settings.dsn, org=self.org, tag=tag_id, limit=10, before=None)
+
+    def dinero(self, tag_id: str) -> dict[str, Any] | None:
+        """Las mismas cifras que `GET /v1/animals/{tag_id}/dinero`, con su fuente."""
+        if not (settings.dsn and self.org):
+            return None
+        try:
+            return cuentas.estado_animal(
+                tag_id, _hoy(), _todas_las_lecturas(self.org, tag_id),
+                dinero.list_movements(settings.dsn, org=self.org),
+                _hato_cuentas(settings.dsn, self.org),
+            )
+        except ValueError as exc:
+            return {"error": str(exc)}
 
 
 def _cliente_claude() -> Any:
