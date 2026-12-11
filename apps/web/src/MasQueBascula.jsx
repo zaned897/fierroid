@@ -156,6 +156,8 @@ export default function MasQueBascula() {
             >
               <img
                 src={img.src}
+                srcSet={img.srcset}
+                sizes="100vw"
                 width={img.width}
                 height={img.height}
                 alt=""
