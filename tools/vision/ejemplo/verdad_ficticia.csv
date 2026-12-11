@@ -1,0 +1,7 @@
+toma_id,arete,fecha,camara,distancia_m,referencia_visible,ocluido,fuera_de_plano,longitud_cm_manual,alzada_cm_manual,medido_por,ficticio
+T01,FICTICIO-001,2026-12-01T09:00:00-06:00,cam-lateral-01,4.0,si,no,no,150,130,ejemplo,si
+T02,FICTICIO-002,2026-12-01T09:05:00-06:00,cam-lateral-01,4.0,si,no,no,160,135,ejemplo,si
+T03,FICTICIO-003,2026-12-01T09:10:00-06:00,cam-lateral-01,4.0,si,no,no,145,125,ejemplo,si
+T04,FICTICIO-004,2026-12-01T09:15:00-06:00,cam-lateral-01,4.0,no,no,no,155,128,ejemplo,si
+T05,FICTICIO-005,2026-12-01T09:20:00-06:00,cam-lateral-01,4.0,si,si,no,158,131,ejemplo,si
+T06,FICTICIO-006,2026-12-01T09:25:00-06:00,cam-lateral-01,4.0,si,no,no,170,140,ejemplo,si
