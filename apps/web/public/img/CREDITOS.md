@@ -1,5 +1,25 @@
 # Créditos de imágenes
 
+## Fotos reales pendientes (#128, 2026-11-30)
+
+El issue #128 pide sustituir cada imagen `*-ia.webp` por una foto real de la
+estación, el prototipo o los ranchos, tomada por el equipo (`.webp`, máximo
+200 KB). Al 2026-11-30 el equipo todavía no ha entregado fotos reales, así que
+estas imágenes se conservan como están y siguen marcadas como ilustración
+generada con IA. Al llegar cada foto: reemplazar el archivo, mover su fila a
+una tabla de fotografías propias con autor y fecha, y borrar la fila de aquí.
+
+| Archivo | Uso | Foto real que la sustituye | Estado |
+|---|---|---|---|
+| `home-paisaje-ia.webp` | Portada y pantalla de inicio de sesión | Rancho o corral donde se instala la estación | Pendiente, se conserva la actual |
+| `home-corral-ia.webp` | Registrada en `src/img/index.js`, sin uso en la home hoy | Manejo del ganado en el corral o la manga | Pendiente, se conserva la actual |
+| `home-consulta-ia.webp` | Registrada en `src/img/index.js`, sin uso en la home hoy | Consulta de pesajes en el celular, en campo | Pendiente, se conserva la actual |
+| `home-corral-v2-ia.webp` | Beneficios y fondo de Cómo funciona | Estación instalada en la manga | Pendiente, se conserva la actual |
+| `mqb-atras-ia.webp` | Carrusel | Animales en el corral | Pendiente, se conserva la actual |
+| `mqb-venta-ia.webp` | Carrusel | Pesaje en la báscula | Pendiente, se conserva la actual |
+| `mqb-equipo-ia.webp` | Carrusel | Prototipo de la estación (gabinete y lector) | Pendiente, se conserva la actual |
+| `mqb-comprador-ia.webp` | Carrusel | Lote pesado listo para venta | Pendiente, se conserva la actual |
+
 ## Carrusel "Más que una báscula" (2026-10-27)
 
 Cuatro ilustraciones generadas con Codex CLI (image_gen) para el carrusel de la
