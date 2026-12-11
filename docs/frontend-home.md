@@ -107,23 +107,25 @@ menú hamburguesa sin contenido necesario. Ofrecer Saltar al contenido para tecl
 
 ## 5. Portada — lámina 01
 
+> **Actualizado por #153 (dirección 1, aprobada por el dueño el 2026-11-12).**
+> Sustituye la composición anterior de esta sección.
+
 | Elemento | Texto canónico |
 |---|---|
-| Lema | Del corral a tu bolsillo. |
 | H1 | El peso de tu ganado, siempre a la mano. |
-| Descripción | Registra cada pesaje y consulta el historial de tus animales desde tu celular. |
-| Sellos | Funciona sin señal · Ningún pesaje se pierde · Lecturas dudosas, marcadas |
-| Acción principal | Unirme a la lista de espera (ancla #lista-espera) |
-| Nota | ¿Tu rancho ya usa Fierro? Inicia sesión (flujo onEntrar) |
-| Pie de demostración | Vista de ejemplo |
+| Frase | Registra en el corral. Consulta desde tu celular. |
+| Acción principal | Unirme a la lista (ancla #lista-espera) |
+| Sellos | Funciona sin señal · Ningún pesaje se pierde · Lecturas dudosas, marcadas — con icono, en la banda que abre la sección siguiente |
 
-El acceso es por invitación, así que casi todo visitante es nuevo: la lista de
-espera es la acción principal y Iniciar sesión queda en la cabecera y en la nota.
-La vista de ejemplo se monta sobre el paisaje. La portada no necesita ocupar una altura
-mínima de una pantalla completa: dejar que el contenido y dispositivo determinen
-la altura. Escritorio: texto y acciones a un lado, vista del producto al otro.
-Móvil: texto, acciones, nota y una vista compacta del producto, en ese orden.
-No reducir una captura de escritorio hasta volver ilegible su contenido.
+Foto de campo a sangre que ocupa la primera pantalla (`100svh` menos la barra)
+en celular y escritorio, con un velo oscuro bajo el texto. Título, frase y
+acción abajo a la izquierda (máximo ~25 palabras visibles, sin la barra); la
+vista de ejemplo abajo a la derecha y, en celular, arriba y compacta (solo el
+último pesaje). Lema, párrafo y la nota de inicio de sesión salen de la
+portada: Iniciar sesión queda en la cabecera y en la lista de espera.
+Movimiento: entrada escalonada en CSS y el peso que se estabiliza; nada con
+`prefers-reduced-motion: reduce`. La imagen lleva `fetchpriority="high"`,
+`srcset` y se adelanta desde `index.html` solo cuando se va a ver el home.
 
 ### Vista del producto
 

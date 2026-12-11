@@ -224,6 +224,21 @@
   .secciones.con-revelado .visible :is(.home-beneficio, .home-lectura, .home-dato):nth-child(5) { animation-delay: 480ms; }
   .secciones.con-revelado .visible :is(.home-beneficio, .home-lectura, .home-dato):nth-child(6) { animation-delay: 600ms; }
 
+  /* --- Portada: entrada escalonada (#153) ------------------------------
+     Título, frase y acción suben en orden; la tarjeta llega al final, justo
+     cuando su peso empieza a estabilizarse. La foto no se anima. */
+
+  .home-portada h1,
+  .home-portada .home-descripcion,
+  .home-portada .home-acciones,
+  .home-portada .home-demo {
+    animation: home-subir 620ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  .home-portada .home-descripcion { animation-delay: 110ms; }
+  .home-portada .home-acciones { animation-delay: 220ms; }
+  .home-portada .home-demo { animation-delay: 340ms; }
+
   /* --- Panel demo: la lectura nueva entra a la tabla ------------------- */
 
   .home-demo.guardado .home-demo-fila:nth-child(2) {
