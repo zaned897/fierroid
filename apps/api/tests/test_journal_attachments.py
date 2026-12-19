@@ -136,6 +136,27 @@ def test_upload_retry_metadata_and_private_download(world):
     assert download.headers["content-type"] == "image/jpeg"
 
 
+def test_search_and_assistant_keep_attachment_metadata(world):
+    from fierro_api import journal
+
+    client, users, tag, entry_id, _ = world
+    response = send(client, entry_id)
+    assert response.status_code == 200
+    attachment_id = response.json()["attachment_id"]
+    found = journal.search(DSN, org=users[0].org_slug, query="corral", tag=tag, limit=10)
+    recent = journal.for_assistant(DSN, org=users[0].org_slug, query=None, tag=tag,
+                                   desde=None, hasta=None, limit=10)
+    searched = journal.for_assistant(DSN, org=users[0].org_slug, query="corral", tag=tag,
+                                     desde=None, hasta=None, limit=10)
+    for entries in (found, recent, searched):
+        assert [entry["entry_id"] for entry in entries] == [entry_id]
+        metadata = entries[0]["attachments"]
+        assert len(metadata) == 1
+        assert metadata[0]["attachment_id"] == attachment_id
+        assert metadata[0]["kind"] == "photo"
+        assert set(metadata[0]) == set(response.json())
+
+
 def test_file_written_before_failure_is_reconciled_by_retry(world):
     client, _, _, entry_id, storage = world
     attachment_id = str(uuid4())

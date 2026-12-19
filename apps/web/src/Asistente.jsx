@@ -1,11 +1,14 @@
 import { useState } from "react";
 import { apiFetch } from "./auth.js";
+import { numerarCitas, partirCitas } from "./citas.js";
 import "./asistente.css";
+import { journalQuestion } from "./journal.js";
 
 const SUGERIDAS = [
   "¿Qué vaca tiene problemas?",
   "¿Cuántas vacas tengo registradas?",
   "¿Cuál es el peso total hasta hoy?",
+  "¿A cuáles vacuné este mes?",
 ];
 
 function Chips({ consultas }) {
@@ -67,7 +70,60 @@ function enlazarAretes(linea, aretes, onAbrir) {
   );
 }
 
-function CuerpoRespuesta({ texto, aretes, onAbrir }) {
+// Cada [entrada:…] se vuelve un [n] que lleva a su fuente, debajo de la respuesta.
+function enlazar(linea, aretes, onAbrir, numeros, prefijo) {
+  return partirCitas(linea, numeros).map((parte, indice) =>
+    parte.cita ? (
+      <sup key={indice} className="asistente-cita">
+        <a href={`#${prefijo}-${parte.numero}`} aria-label={`Fuente ${parte.numero}`}>
+          [{parte.numero}]
+        </a>
+      </sup>
+    ) : (
+      <span key={indice}>{enlazarAretes(parte.texto, aretes, onAbrir)}</span>
+    ),
+  );
+}
+
+const FECHA = new Intl.DateTimeFormat("es-MX", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+function Fuentes({ citas, numeros, prefijo, onAbrir }) {
+  if (!citas || citas.length === 0) return null;
+  return (
+    <ol className="asistente-fuentes" aria-label="Fuentes del diario">
+      {citas.map((cita) => (
+        <li key={cita.entry_id} id={`${prefijo}-${numeros.get(cita.entry_id)}`}>
+          <span className="asistente-fuente-meta">
+            {cita.fecha ? FECHA.format(new Date(cita.fecha)) : ""} · {cita.categoria}
+            {(cita.aretes || []).map((arete) =>
+              onAbrir ? (
+                <button
+                  key={arete}
+                  type="button"
+                  className="asistente-arete"
+                  onClick={() => onAbrir(arete)}
+                >
+                  {arete}
+                </button>
+              ) : (
+                <span key={arete}> {arete}</span>
+              ),
+            )}
+          </span>
+          <span className="asistente-fuente-texto">{cita.texto}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function CuerpoRespuesta({ texto, aretes, citas, onAbrir, prefijo }) {
+  const numeros = numerarCitas(citas);
   const lineas = (texto || "").split("\n");
   const bloques = [];
   let listaActual = null;
@@ -94,20 +150,21 @@ function CuerpoRespuesta({ texto, aretes, onAbrir }) {
         bloque.tipo === "ul" ? (
           <ul key={bloque.key} className="asistente-lista">
             {bloque.items.map((item, j) => (
-              <li key={j}>{enlazarAretes(item, aretes, onAbrir)}</li>
+              <li key={j}>{enlazar(item, aretes, onAbrir, numeros, prefijo)}</li>
             ))}
           </ul>
         ) : (
-          <p key={bloque.key}>{enlazarAretes(bloque.texto, aretes, onAbrir)}</p>
+          <p key={bloque.key}>{enlazar(bloque.texto, aretes, onAbrir, numeros, prefijo)}</p>
         ),
       )}
+      <Fuentes citas={citas} numeros={numeros} prefijo={prefijo} onAbrir={onAbrir} />
     </div>
   );
 }
 
-export default function Asistente({ session, onExpired, onAbrir }) {
+export default function Asistente({ session, onExpired, onAbrir, context }) {
   const [turnos, setTurnos] = useState([]);
-  const [pregunta, setPregunta] = useState("");
+  const [pregunta, setPregunta] = useState(() => context ? journalQuestion(context) : "");
   const [esperando, setEsperando] = useState(false);
   const [error, setError] = useState(null);
 
@@ -123,7 +180,8 @@ export default function Asistente({ session, onExpired, onAbrir }) {
     setEsperando(true);
 
     try {
-      const data = await apiFetch("/v1/asistente", {
+      const path = context?.org ? `/v1/asistente?org=${encodeURIComponent(context.org)}` : "/v1/asistente";
+      const data = await apiFetch(path, {
         session,
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -136,6 +194,7 @@ export default function Asistente({ session, onExpired, onAbrir }) {
           texto: data.respuesta || "",
           consultas: data.consultas || [],
           aretes: data.aretes || [],
+          citas: data.citas || [],
         },
       ]);
     } catch (err) {
@@ -159,9 +218,14 @@ export default function Asistente({ session, onExpired, onAbrir }) {
       <div className="asistente-encabezado">
         <h2>Pregúntale a Fierro</h2>
         <p className="muted">
-          Respuestas calculadas sobre los pesajes y las fichas de tu rancho.
+          Respuestas calculadas sobre los pesajes, las fichas y el diario de tu rancho.
         </p>
       </div>
+
+      {context && <p className="asistente-contexto">
+        Desde el Diario · {context.org}{context.tag && ` · Arete ${context.tag}`}
+        {context.from && ` · Desde ${context.from}`}{context.to && ` · Hasta ${context.to}`}
+      </p>}
 
       <div className="asistente-sugeridas" role="group" aria-label="Preguntas sugeridas">
         {SUGERIDAS.map((sugerida) => (
@@ -194,7 +258,9 @@ export default function Asistente({ session, onExpired, onAbrir }) {
                   <CuerpoRespuesta
                     texto={turno.texto}
                     aretes={turno.aretes}
+                    citas={turno.citas}
                     onAbrir={onAbrir}
+                    prefijo={`fuente-${indice}`}
                   />
                 </div>
               )}
