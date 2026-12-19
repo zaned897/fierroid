@@ -8,6 +8,7 @@
  */
 
 import { clearAllDrafts } from "./bitacoraDraft.js";
+import { clearAllMediaDrafts } from "./journalMediaDraft.js";
 import { conDemo } from "./demo.js";
 
 const STORAGE_KEY = "fierro.session";
@@ -32,6 +33,7 @@ export function saveSession(session) {
 }
 
 export function clearSession() {
+  clearAllMediaDrafts().catch(() => {});
   try {
     localStorage.removeItem(STORAGE_KEY);
   } catch {
@@ -47,7 +49,7 @@ const API_BASE = import.meta.env.VITE_API_BASE || "";
  * Con el modo demo encendido, la ruta va al rancho demo (ver demo.js), salvo
  * con `real: true`, que pregunta siempre por la cuenta real.
  */
-export async function apiFetch(path, { session, real = false, ...options } = {}) {
+export async function apiFetch(path, { session, real = false, responseType = "json", ...options } = {}) {
   const headers = { ...(options.headers || {}) };
   if (session?.api_key) {
     headers.Authorization = `Bearer ${session.api_key}`;
@@ -75,7 +77,7 @@ export async function apiFetch(path, { session, real = false, ...options } = {})
     error.status = res.status;
     throw error;
   }
-  return res.json();
+  return responseType === "blob" ? res.blob() : res.json();
 }
 
 /** Cambia el ID token de Google por una API key nuestra. */

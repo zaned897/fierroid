@@ -174,7 +174,8 @@ function Ficha({ animal, animales, session, onCerrar, onCambio, onExpired, onDia
       </div>
 
       {error && <p className="error">{error}</p>}
-      <BitacoraAnimal animal={animal} session={session} onExpired={onExpired} onDiario={onDiario} />
+      <BitacoraAnimal key={`${session.user.email}-${animal.org}-${animal.tag_id}`}
+        animal={animal} session={session} onExpired={onExpired} onDiario={onDiario} />
     </section>
   );
 }
