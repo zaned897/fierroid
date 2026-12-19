@@ -11,6 +11,12 @@
 name: fierro
 
 x-db-dsn: &db-dsn postgresql://fierro:fierro@db:5432/fierro
+x-mail-env: &mail-env
+  FIERRO_SMTP_HOST: ${FIERRO_SMTP_HOST:-}
+  FIERRO_SMTP_PORT: ${FIERRO_SMTP_PORT:-587}
+  FIERRO_SMTP_FROM: ${FIERRO_SMTP_FROM:-}
+  FIERRO_SMTP_USER: ${FIERRO_SMTP_USER:-}
+  FIERRO_SMTP_PASSWORD: ${FIERRO_SMTP_PASSWORD:-}
 
 services:
   db:
@@ -47,6 +53,7 @@ services:
       context: .
       dockerfile: apps/api/Dockerfile
     environment:
+      <<: *mail-env
       FIERRO_ENV: dev
       FIERRO_API_DSN: *db-dsn
       # Se toma del .env local. Vacio => el login con Google responde 503.
@@ -60,6 +67,22 @@ services:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
+    restart: unless-stopped
+
+  station-alerts:
+    profiles: ["alerts"]
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    command: ["fierro-station-alerts", "--watch"]
+    environment:
+      <<: *mail-env
+      FIERRO_API_DSN: *db-dsn
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      disable: true
     restart: unless-stopped
 
   agent:

@@ -19,6 +19,7 @@ from fierro_api import animals as animals_mod
 from fierro_api import demo as demo_mod
 from fierro_api import dinero as cuentas
 from fierro_api import dinero_store as dinero
+from fierro_api import station_alerts as station_alerts_mod
 from fierro_api.auth import (
     AuthError,
     AuthUser,
@@ -907,7 +908,34 @@ def post_heartbeat(device_id: str, body: HeartbeatIn) -> dict[str, Any]:
 
 @app.get("/v1/devices")
 def get_devices(user: CurrentUser, org: str | None = Query(default=None)) -> dict[str, Any]:
-    return {"devices": store.list_devices(org_slug=_scope(user, org))}
+    scope = _scope(user, org)
+    minutes = station_alerts_mod.DEFAULT_MINUTES
+    if settings.dsn and scope:
+        minutes = station_alerts_mod.threshold(settings.dsn, user_id=user.id, org=scope)
+    return {"devices": store.list_devices(org_slug=scope), "silence_minutes": minutes,
+            "checked_at": datetime.now(UTC).isoformat()}
+
+
+@app.get("/v1/station-alerts/preferences", response_model=station_alerts_mod.PreferencesOut)
+def get_station_preferences(user: CurrentUser, org: str | None = Query(default=None)
+                            ) -> dict[str, Any]:
+    scope = _write_scope(user, org)
+    try:
+        return station_alerts_mod.preferences(_require_postgres(), user_id=user.id,
+                                          org=scope, email=user.email)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.put("/v1/station-alerts/preferences", response_model=station_alerts_mod.PreferencesOut)
+def put_station_preferences(body: station_alerts_mod.PreferencesIn, user: CurrentUser,
+                            org: str | None = Query(default=None)) -> dict[str, Any]:
+    scope = _write_scope(user, org)
+    try:
+        return station_alerts_mod.preferences(_require_postgres(), user_id=user.id, org=scope,
+                                          email=user.email, update=body)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 # ---------------------------------------------------------------------------

@@ -1,0 +1,10 @@
+.avisos-form { display: grid; gap: 12px; max-width: 40rem; }
+.avisos-form p { margin: 0; overflow-wrap: anywhere; }
+.avisos-form label { display: grid; gap: 6px; }
+.avisos-form input[type="number"] { max-width: 12rem; min-height: 48px; font: inherit; }
+.avisos-form .avisos-check { display: flex; align-items: center; gap: 8px; min-height: 48px; }
+.avisos-check input { width: 20px; height: 20px; accent-color: #176575; }
+.avisos-form button { justify-self: start; min-height: 48px; }
+.avisos-form :focus-visible { outline: 3px solid #176575; outline-offset: 3px; }
+.estaciones-org { display: grid; gap: 6px; margin-bottom: 16px; }
+.estaciones-org select { font: inherit; min-height: 48px; max-width: 100%; }
