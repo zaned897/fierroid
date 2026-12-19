@@ -141,7 +141,7 @@ function Contenido() {
       {/* La clave remonta la vista al cambiar de rancho: nada de lo cargado
           del rancho anterior sobrevive al cambio. */}
       <div key={demoActivo(session) ? "demo" : "real"} className="dashboard-vista">
-      {vista === "pesajes" && <Pesajes key="pesajes" session={session} onExpired={expirada} onHistorial={() => setVista("historial")} onEstaciones={() => setVista("estaciones")} />}
+      {vista === "pesajes" && <Pesajes key="pesajes" session={session} onExpired={expirada} onHistorial={() => setVista("historial")} onEstaciones={() => setVista("estaciones")} onAnimal={(animal) => { setArete(animal.tag_id); setAnimalOrg(animal.org); setVista("animales"); }} />}
       {vista === "historial" && <Pesajes key="historial" session={session} onExpired={expirada} historial onRecientes={() => setVista("pesajes")} />}
       {vista === "estaciones" && <Estaciones session={session} onExpired={expirada} />}
       {vista === "animales" && <Animales key={`${animalOrg || ""}-${arete || "hato"}`} session={session} onExpired={expirada}

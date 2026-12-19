@@ -34,6 +34,7 @@ async function simularRancho(page, { perderPrimerAck = false } = {}) {
   // Al abrir, la web refresca la cuenta (rancho demo, 016). Esta no tiene demo.
   await page.route("/v1/auth/me", (route) => route.fulfill({ json: { ...sesion.user, demo_org: null } }));
   await page.route("/v1/devices", (route) => route.fulfill({ json: { devices: [] } }));
+  await page.route("/v1/hato/resumen?*", (route) => route.fulfill({ json: { org: animal.org, lecturas: 0, animales: [], corte: "2026-09-01T12:00:00Z", regla: "Sin pruebas." } }));
   await page.route("/v1/animals", (route) => route.fulfill({ json: { animals: [animal] } }));
   await page.route("/v1/readings?*", historialVacio);
   await page.route(`/v1/animals/${animal.tag_id}/readings?*`, historialVacio);

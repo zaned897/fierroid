@@ -1,0 +1,16 @@
+.hato-filtros { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.hato-filtros label { display: grid; gap: 6px; flex: 1 1 160px; }
+.hato-filtros input, .resumen-hato select { min-height: 48px; max-width: 100%; font: inherit; }
+.hato-filtros .hato-check { display: flex; align-items: center; gap: 8px; min-height: 48px; }
+.hato-check input { width: 20px; min-height: 20px; accent-color: #176575; }
+.hato-filtros button { min-height: 48px; }
+.hato-metricas { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.hato-metricas div { background: #f3f6f4; padding: 16px; border-radius: 8px; }
+.hato-metricas dt, .hato-metricas small { color: var(--muted); font-size: .85rem; }
+.hato-metricas dd { margin: 8px 0; font-size: 1.6rem; font-weight: 700; overflow-wrap: anywhere; }
+.hato-animales { padding: 0; list-style: none; max-height: 32rem; overflow-y: auto; }
+.hato-animales li { border-top: 1px solid var(--line); }
+.dashboard .hato-animales button { width: 100%; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding: 14px 8px; color: var(--ink); background: transparent; border: 0; text-align: left; }
+.hato-animales span { min-width: 0; overflow-wrap: anywhere; }
+.hato-animales small { display: block; margin-top: 4px; color: var(--muted); }
+.resumen-hato :focus-visible { outline: 3px solid #176575; outline-offset: 3px; }

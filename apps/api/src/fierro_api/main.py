@@ -13,7 +13,7 @@ from fastapi.responses import Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import AwareDatetime, BaseModel, Field, field_validator
 
-from fierro_api import __version__, asistente, google_auth, journal, waitlist
+from fierro_api import __version__, asistente, google_auth, hato_resumen, journal, waitlist
 from fierro_api import admin as admin_mod
 from fierro_api import animals as animals_mod
 from fierro_api import demo as demo_mod
@@ -485,6 +485,28 @@ def _write_scope(user: AuthUser, org: str | None) -> str:
             )
         return org
     return _scope(user, org)  # type: ignore[return-value]
+
+
+@app.get("/v1/hato/resumen", response_model=hato_resumen.Resumen)
+def get_herd_summary(user: CurrentUser, org: str | None = Query(default=None),
+                     desde: Annotated[AwareDatetime | None, Query()] = None,
+                     hasta: Annotated[AwareDatetime | None, Query()] = None,
+                     incluir_pruebas: bool = False) -> dict[str, Any]:
+    """Todas las capturas del periodo inclusivo, acotadas a una organizacion.
+
+    Sin paginacion. La fecha de corte limita captura y recepcion; una captura
+    sincronizada tarde cuenta en su fecha original en la siguiente consulta.
+    La pertenencia de capturas sigue el alcance existente por estacion, sin
+    afirmar la propiedad actual de los animales.
+    """
+    scope = _write_scope(user, org)
+    if desde and hasta and desde > hasta:
+        raise HTTPException(status_code=422, detail="El inicio debe ser anterior al fin")
+    try:
+        return hato_resumen.consultar(_require_postgres(), org=scope, desde=desde,
+                                     hasta=hasta, incluir_pruebas=incluir_pruebas)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
 
 
 @app.post("/v1/dinero/movimientos", response_model=MovementOut)
