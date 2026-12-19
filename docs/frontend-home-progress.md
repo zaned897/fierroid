@@ -1,5 +1,22 @@
 # Relevo del frontend del home
 
+## 2026-12-18 — Adjuntos actualizados con main (PR #194)
+
+Integrado `main` `e9db5cc` en la rama existente. La capa de peticiones conserva
+el modo demo y la opción de descargar archivos privados como blobs. Se conserva
+la corrección de adjuntos rechazados y confirmados del commit `25ac174`.
+
+El caso de pérdida de ACK ahora comprueba que el archivo ya confirmado se sube
+una sola vez, que el segundo conserva UUID y bytes al reintentar y que el audio
+pendiente se completa. La API simulada incluye el refresco de sesión y las
+consultas de dinero incorporadas en main, sin admitir peticiones sin simular.
+
+Validación con pnpm 10, lint, 65 pruebas de lógica, build y 24 pruebas de
+navegador correctos. Probado el frontend contra la imagen real de la API del
+PR #193, Postgres/Timescale y almacenamiento local: dos fotos y un audio
+reproducible, sin errores. El PR pasa a tener main como destino; sigue
+requiriendo los endpoints del PR #193 para usar adjuntos.
+
 ## 2026-11-18 — Fotos y notas de voz del Diario (#145)
 
 Rama `codex/bitacora-adjuntos-web`, sobre el Diario de #150 (`560e955`).

@@ -9,6 +9,7 @@ const session = { id: "media-local", api_key: "token-local",
   user: { email: "media@example.test", full_name: "Ganadera de prueba", org, is_superuser: false } };
 
 async function simulate(page, { loseAck = false, microphoneDenied = false, superuser = false } = {}) {
+  const account = { ...session, user: { ...session.user, is_superuser: superuser, org: superuser ? null : org, demo_org: null } };
   await page.addInitScript(({ account, denied }) => {
     localStorage.setItem("fierro.session", JSON.stringify(account));
     window.__recordedTracks = [];
@@ -22,13 +23,24 @@ async function simulate(page, { loseAck = false, microphoneDenied = false, super
       window.__recordedTracks.push(...output.stream.getTracks());
       return output.stream;
     };
-  }, { account: { ...session, user: { ...session.user, is_superuser: superuser, org: superuser ? null : org } }, denied: microphoneDenied });
+  }, { account, denied: microphoneDenied });
   const entries = new Map();
   const objects = new Map();
   const requests = { posts: [], uploads: [], reads: [] };
   let lost = false;
   const empty = (route) => route.fulfill({ json: { readings: [], next_cursor: null } });
   await page.route(/\/v1\/(?:animals\/[^/]+\/)?readings\?/, empty);
+  await page.route(/\/v1\/auth\/me$/, (route) => route.fulfill({ json: account.user }));
+  // La ficha del animal también consulta las cuentas incorporadas en main.
+  const sinPrecio = { mxn: null, motivo: "falta_precio", fuente: {} };
+  await page.route(/\/v1\/animals\/[^/]+\/dinero\?/, (route) => route.fulfill({ json: {
+    tag_id: new URL(route.request().url()).pathname.split("/")[3], dia: "2026-11-18", estado: "activa", precio: null,
+    valor_hoy: sinPrecio, resultado: sinPrecio, ganancia_dia_mxn: sinPrecio, efecto_mercado_mxn: sinPrecio,
+    costo_acumulado: { mxn: "0.00", por_categoria: {}, fuente: { movimientos: [] } },
+    precio_minimo_kg: { mxn: null, motivo: "faltan_pesajes", fuente: {} },
+    roi: { valor: null, motivo: "falta_precio", fuente: {} },
+  } }));
+  await page.route(/\/v1\/dinero\/movimientos\?/, (route) => route.fulfill({ json: { movements: [] } }));
   await page.route(/\/v1\/devices$/, (route) => route.fulfill({ json: { devices: [] } }));
   await page.route(/\/v1\/animals$/, (route) => route.fulfill({ json: { animals } }));
   await page.route(/\/v1\/orgs$/, (route) => route.fulfill({ json: { orgs: [
@@ -182,7 +194,12 @@ test("recarga tras perder ACK de un adjunto y termina sin duplicar nota ni archi
   await expect(dialog).toHaveCount(0);
   expect(requests.posts).toHaveLength(1);
   expect(objects.size).toBe(3);
-  expect(requests.uploads.slice(2, 4)).toEqual(initialIds);
+  // El primer archivo ya tiene ACK y no se reenvía. Solo se reintenta el
+  // segundo (ACK perdido) y se envía el audio que aún estaba pendiente.
+  const ids = [...objects.keys()];
+  expect(ids.slice(0, 2)).toEqual(initialIds);
+  expect(requests.uploads).toEqual([ids[0], ids[1], ids[1], ids[2]]);
+  for (const id of ids) expect(objects.get(id).item.attachment_id).toBe(id);
 });
 
 test("micrófono denegado permite quitar fotos y guardar texto con foto", async ({ page }) => {

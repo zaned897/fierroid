@@ -27,6 +27,18 @@ async function simulate(page, { notes = [previous], loseAck = false, superuser =
   const emptyReadings = (route) => route.fulfill({ json: { readings: [], next_cursor: null } });
   await page.route(/\/v1\/readings\?/, emptyReadings);
   await page.route(/\/v1\/animals\/[^/]+\/readings\?/, emptyReadings);
+  // Al abrir, la web refresca la cuenta (rancho demo, 016). Esta no tiene demo.
+  await page.route(/\/v1\/auth\/me$/, (route) => route.fulfill({ json: { ...account.user, demo_org: null } }));
+  // La ficha también trae su dinero (#175): sin precio ni movimientos.
+  const sinPrecio = { mxn: null, motivo: "falta_precio", fuente: {} };
+  await page.route(/\/v1\/animals\/[^/]+\/dinero\?/, (route) => route.fulfill({ json: {
+    tag_id: route.request().url().match(/\/animals\/([^/]+)\/dinero/)[1], dia: "2026-11-18", estado: "activa", precio: null,
+    valor_hoy: sinPrecio, resultado: sinPrecio, ganancia_dia_mxn: sinPrecio, efecto_mercado_mxn: sinPrecio,
+    costo_acumulado: { mxn: "0.00", por_categoria: {}, fuente: { movimientos: [] } },
+    precio_minimo_kg: { mxn: null, motivo: "faltan_pesajes", fuente: {} },
+    roi: { valor: null, motivo: "falta_precio", fuente: {} },
+  } }));
+  await page.route(/\/v1\/dinero\/movimientos\?/, (route) => route.fulfill({ json: { movements: [] } }));
   await page.route(/\/v1\/devices$/, (route) => route.fulfill({ json: { devices: [] } }));
   await page.route(/\/v1\/animals$/, (route) => route.fulfill({ json: { animals: superuser ? animals : animals.filter((animal) => animal.org === org) } }));
   await page.route(/\/v1\/orgs$/, (route) => route.fulfill({ json: {

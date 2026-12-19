@@ -5,6 +5,7 @@ import { CowForTag } from "./icons/cows.jsx";
 import { fetchPhotoUrl, reducirImagen } from "./photo.js";
 import HistorialAnimal from "./HistorialAnimal.jsx";
 import BitacoraAnimal from "./BitacoraAnimal.jsx";
+import DineroAnimal from "./DineroAnimal.jsx";
 import Rezagados from "./Rezagados.jsx";
 import "./animales.css";
 
@@ -46,7 +47,7 @@ function Retrato({ animal, session, size = 56, recarga }) {
   return <CowForTag tagId={animal.tag_id} size={size} className="cow" />;
 }
 
-function Ficha({ animal, session, onCerrar, onCambio, onExpired, onDiario }) {
+function Ficha({ animal, animales, session, onCerrar, onCambio, onExpired, onDiario }) {
   const archivo = useRef(null);
   const [alias, setAlias] = useState(animal.alias || "");
   const [error, setError] = useState(null);
@@ -147,6 +148,7 @@ function Ficha({ animal, session, onCerrar, onCambio, onExpired, onDiario }) {
 
       {/* La evolución del peso es el dato principal de la ficha: va antes de editar. */}
       <HistorialAnimal animal={animal} session={session} onExpired={onExpired} />
+      <DineroAnimal animal={animal} animales={animales.filter((a) => a.org === animal.org)} session={session} onExpired={onExpired} />
 
       <label className="campo">
         Nombre
@@ -214,6 +216,7 @@ export default function Animales({ session, onExpired, arete = null, org = null,
       <Ficha
         key={`${seleccionado.org}-${seleccionado.tag_id}`}
         animal={seleccionado}
+        animales={animales}
         session={session}
         onCerrar={() => setAbierto(null)}
         onCambio={recargar}

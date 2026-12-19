@@ -3,6 +3,7 @@
 import json
 from copy import deepcopy
 from datetime import date
+from decimal import Decimal
 from types import SimpleNamespace
 from unittest.mock import Mock
 
@@ -53,6 +54,7 @@ def load_data():
             fichas=[],
             truncado=False,
             bitacora=Mock(return_value=[]),
+            dinero=Mock(return_value={"valor_hoy": {"mxn": Decimal("18495.00")}}),
         )
     )
 
@@ -70,6 +72,7 @@ def test_responder_envia_resultado_de_herramienta_con_modelo_barato(load_data):
             "herramienta": "resumen_hato",
             "pesajes_revisados": 1,
             "animales": 1,
+            "entradas_diario": None,
             "lectura_incompleta": False,
             "error": None,
         }
@@ -98,6 +101,9 @@ def test_responder_reutiliza_datos_entre_vueltas(load_data):
     assert [c["herramienta"] for c in result["consultas"]] == ["resumen_hato", "ficha_animal"]
     assert len(client.calls) == 3
     assert client.calls[2]["messages"][-1]["content"][0]["tool_use_id"] == "tool-2"
+    # La ficha trae el dinero de #174, con los centavos como texto.
+    ficha = json.loads(client.calls[2]["messages"][-1]["content"][0]["content"])
+    assert ficha["dinero"] == {"valor_hoy": {"mxn": "18495.00"}}
 
 
 def test_arete_inexistente_marca_resultado_como_error(load_data):
@@ -125,6 +131,7 @@ def test_refusal_devuelve_mensaje_fijo_sin_cargar_datos(load_data):
         ),
         "consultas": [],
         "aretes": [],
+        "citas": [],
     }
     load_data.assert_not_called()
 
@@ -191,4 +198,6 @@ def test_pregunta_fuera_de_tema_no_carga_el_hato(load_data):
     load_data.assert_not_called()
     assert len(client.calls) == 1
     assert asistente.FUERA_DE_TEMA in client.calls[0]["system"]
-    assert result == {"respuesta": asistente.FUERA_DE_TEMA, "consultas": [], "aretes": []}
+    assert result == {
+        "respuesta": asistente.FUERA_DE_TEMA, "consultas": [], "aretes": [], "citas": []
+    }
