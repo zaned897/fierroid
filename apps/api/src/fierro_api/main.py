@@ -487,7 +487,7 @@ def _write_scope(user: AuthUser, org: str | None) -> str:
     return _scope(user, org)  # type: ignore[return-value]
 
 
-@app.get("/v1/hato/resumen", response_model=hato_resumen.Resumen)
+@app.get("/v1/hato/resumen", response_model=hato_resumen.HatoResumen)
 def get_herd_summary(user: CurrentUser, org: str | None = Query(default=None),
                      desde: Annotated[AwareDatetime | None, Query()] = None,
                      hasta: Annotated[AwareDatetime | None, Query()] = None,

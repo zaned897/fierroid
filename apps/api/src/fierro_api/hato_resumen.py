@@ -8,27 +8,27 @@ from fierro_api.animals import _org_id
 from fierro_api.hato import resumen_panel
 
 
-class Peso(BaseModel):
+class HatoPeso(BaseModel):
     event_id: str
     captured_at: AwareDatetime
     weight_kg: float | None
     device_id: str
 
 
-class Captura(Peso):
+class HatoCaptura(HatoPeso):
     tag_id: str
 
 
-class AnimalResumen(BaseModel):
+class HatoAnimal(BaseModel):
     tag_id: str
     lecturas: int
     pesos_validos: int
-    ultimo: Peso | None
-    anterior: Peso | None
+    ultimo: HatoPeso | None
+    anterior: HatoPeso | None
     variacion_kg: float | None
 
 
-class Resumen(BaseModel):
+class HatoResumen(BaseModel):
     org: str
     desde: AwareDatetime | None
     hasta: AwareDatetime | None
@@ -36,8 +36,8 @@ class Resumen(BaseModel):
     incluye_pruebas: bool
     animales_con_lecturas: int
     lecturas: int
-    ultima_captura: Captura | None
-    animales: list[AnimalResumen]
+    ultima_captura: HatoCaptura | None
+    animales: list[HatoAnimal]
     regla: str
 
 
