@@ -33,7 +33,6 @@
         "properties": {
           "file": {
             "contentMediaType": "application/octet-stream",
-            "format": "binary",
             "title": "File",
             "type": "string"
           }
@@ -137,6 +136,224 @@
           }
         },
         "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HatoAnimal": {
+        "properties": {
+          "anterior": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HatoPeso"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lecturas": {
+            "title": "Lecturas",
+            "type": "integer"
+          },
+          "pesos_validos": {
+            "title": "Pesos Validos",
+            "type": "integer"
+          },
+          "tag_id": {
+            "title": "Tag Id",
+            "type": "string"
+          },
+          "ultimo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HatoPeso"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "variacion_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variacion Kg"
+          }
+        },
+        "required": [
+          "tag_id",
+          "lecturas",
+          "pesos_validos",
+          "ultimo",
+          "anterior",
+          "variacion_kg"
+        ],
+        "title": "HatoAnimal",
+        "type": "object"
+      },
+      "HatoCaptura": {
+        "properties": {
+          "captured_at": {
+            "format": "date-time",
+            "title": "Captured At",
+            "type": "string"
+          },
+          "device_id": {
+            "title": "Device Id",
+            "type": "string"
+          },
+          "event_id": {
+            "title": "Event Id",
+            "type": "string"
+          },
+          "tag_id": {
+            "title": "Tag Id",
+            "type": "string"
+          },
+          "weight_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Kg"
+          }
+        },
+        "required": [
+          "event_id",
+          "captured_at",
+          "weight_kg",
+          "device_id",
+          "tag_id"
+        ],
+        "title": "HatoCaptura",
+        "type": "object"
+      },
+      "HatoPeso": {
+        "properties": {
+          "captured_at": {
+            "format": "date-time",
+            "title": "Captured At",
+            "type": "string"
+          },
+          "device_id": {
+            "title": "Device Id",
+            "type": "string"
+          },
+          "event_id": {
+            "title": "Event Id",
+            "type": "string"
+          },
+          "weight_kg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Kg"
+          }
+        },
+        "required": [
+          "event_id",
+          "captured_at",
+          "weight_kg",
+          "device_id"
+        ],
+        "title": "HatoPeso",
+        "type": "object"
+      },
+      "HatoResumen": {
+        "properties": {
+          "animales": {
+            "items": {
+              "$ref": "#/components/schemas/HatoAnimal"
+            },
+            "title": "Animales",
+            "type": "array"
+          },
+          "animales_con_lecturas": {
+            "title": "Animales Con Lecturas",
+            "type": "integer"
+          },
+          "corte": {
+            "format": "date-time",
+            "title": "Corte",
+            "type": "string"
+          },
+          "desde": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Desde"
+          },
+          "hasta": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hasta"
+          },
+          "incluye_pruebas": {
+            "title": "Incluye Pruebas",
+            "type": "boolean"
+          },
+          "lecturas": {
+            "title": "Lecturas",
+            "type": "integer"
+          },
+          "org": {
+            "title": "Org",
+            "type": "string"
+          },
+          "regla": {
+            "title": "Regla",
+            "type": "string"
+          },
+          "ultima_captura": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HatoCaptura"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "org",
+          "desde",
+          "hasta",
+          "corte",
+          "incluye_pruebas",
+          "animales_con_lecturas",
+          "lecturas",
+          "ultima_captura",
+          "animales",
+          "regla"
+        ],
+        "title": "HatoResumen",
         "type": "object"
       },
       "HeartbeatIn": {
@@ -2745,6 +2962,102 @@
           }
         ],
         "summary": "Get Herd Money"
+      }
+    },
+    "/v1/hato/resumen": {
+      "get": {
+        "description": "Todas las capturas del periodo inclusivo, acotadas a una organizacion.\n\nSin paginacion. La fecha de corte limita captura y recepcion; una captura\nsincronizada tarde cuenta en su fecha original en la siguiente consulta.\nLa pertenencia de capturas sigue el alcance existente por estacion, sin\nafirmar la propiedad actual de los animales.",
+        "operationId": "get_herd_summary_v1_hato_resumen_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "org",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Org"
+            }
+          },
+          {
+            "in": "query",
+            "name": "desde",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Desde"
+            }
+          },
+          {
+            "in": "query",
+            "name": "hasta",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Hasta"
+            }
+          },
+          {
+            "in": "query",
+            "name": "incluir_pruebas",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Incluir Pruebas",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HatoResumen"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Herd Summary"
       }
     },
     "/v1/journal": {

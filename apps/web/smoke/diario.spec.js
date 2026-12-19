@@ -40,6 +40,7 @@ async function simulate(page, { notes = [previous], loseAck = false, superuser =
   } }));
   await page.route(/\/v1\/dinero\/movimientos\?/, (route) => route.fulfill({ json: { movements: [] } }));
   await page.route(/\/v1\/devices$/, (route) => route.fulfill({ json: { devices: [] } }));
+  await page.route("/v1/hato/resumen?*", (route) => route.fulfill({ json: { org, lecturas: 0, animales: [], corte: "2026-11-18T12:00:00Z", regla: "Sin pruebas." } }));
   await page.route(/\/v1\/animals$/, (route) => route.fulfill({ json: { animals: superuser ? animals : animals.filter((animal) => animal.org === org) } }));
   await page.route(/\/v1\/orgs$/, (route) => route.fulfill({ json: {
     orgs: [{ slug: org, name: "Rancho de prueba" }, { slug: "otro-rancho", name: "Otro rancho" }],

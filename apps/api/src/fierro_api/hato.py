@@ -41,10 +41,13 @@ def es_prueba(lectura: dict[str, Any]) -> bool:
     return fuente in ("mock", "synthetic") or fuente.startswith("proto-")
 
 
-def puntos_tendencia(lecturas: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Como `trendReadings`: estables, con peso y fecha validos, sin pruebas.
+def puntos_tendencia(
+    lecturas: Iterable[dict[str, Any]], *, incluir_pruebas: bool = False
+) -> list[dict[str, Any]]:
+    """Como `trendReadings`: estables, con peso y fecha validos, sin pruebas por defecto.
 
     Ordenados del mas viejo al mas nuevo y sin eventos repetidos.
+    Solo el resumen del panel incorpora pruebas cuando se pide explicitamente.
     """
     unicos: dict[str, dict[str, Any]] = {}
     for lectura in lecturas:
@@ -59,11 +62,61 @@ def puntos_tendencia(lecturas: Iterable[dict[str, Any]]) -> list[dict[str, Any]]
             and math.isfinite(peso)
             and peso >= 0
             and fecha is not None
-            and not es_prueba(lectura)
+            and (incluir_pruebas or not es_prueba(lectura))
         ):
             puntos.append({**lectura, "_t": fecha})
     puntos.sort(key=lambda p: (p["_t"], p["event_id"]))
     return puntos
+
+
+def resumen_panel(
+    lecturas: Iterable[dict[str, Any]], *, incluir_pruebas: bool = False
+) -> dict[str, Any]:
+    """Resumen de capturas, no inventario de propietarios ni suma de pesos.
+
+    Un animal con lecturas tiene al menos una captura fechada en el periodo,
+    aunque su peso sea nulo/inestable. La ultima captura se ordena por fecha
+    de captura y event_id, nunca por llegada. La variacion compara los dos
+    ultimos pesos estables, finitos y no negativos de ese mismo periodo.
+    No aplica el descarte de atipicos de la suma del asistente: aqui se
+    comparan capturas, sin cambiar las reglas existentes de tendencia.
+    """
+    filas = list({r["event_id"]: r for r in lecturas
+                  if _fecha(r.get("captured_at")) is not None
+                  and (incluir_pruebas or not es_prueba(r))}.values())
+    filas.sort(key=lambda r: (_fecha(r["captured_at"]), r["event_id"]))
+    animales = []
+    for tag, grupo in sorted(_por_arete(filas).items()):
+        puntos = puntos_tendencia(grupo, incluir_pruebas=incluir_pruebas)
+        ultimo = puntos[-1] if puntos else None
+        anterior = puntos[-2] if len(puntos) >= 2 else None
+        animales.append({
+            "tag_id": tag,
+            "lecturas": len(grupo),
+            "pesos_validos": len(puntos),
+            "ultimo": _publico(ultimo),
+            "anterior": _publico(anterior),
+            "variacion_kg": round(ultimo["weight_kg"] - anterior["weight_kg"], 3)
+            if ultimo and anterior else None,
+        })
+    captura = dict(filas[-1]) if filas else None
+    if captura and (not isinstance(captura.get("weight_kg"), int | float)
+                    or not math.isfinite(captura["weight_kg"])):
+        captura["weight_kg"] = None
+    return {
+        "animales_con_lecturas": len(animales),
+        "lecturas": len(filas),
+        "ultima_captura": {**(_publico(captura) or {}), "tag_id": captura["tag_id"]}
+        if captura else None,
+        "animales": animales,
+        "regla": (
+            "Animales con al menos una captura en el periodo. Última captura por fecha de "
+            "captura, no de sincronización. Variación entre los dos últimos pesos estables, "
+            "finitos y no negativos del periodo; sin dos, no se calcula. No excluye atípicos. "
+            + ("Incluye fuentes de prueba." if incluir_pruebas else
+               "Excluye fuentes mock, synthetic y proto-*.")
+        ),
+    }
 
 
 def ids_atipicos(puntos: list[dict[str, Any]], ventana: int = 3) -> set[str]:
