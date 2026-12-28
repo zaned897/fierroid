@@ -295,11 +295,14 @@
   color: var(--home-muted);
 }
 
+/* La regla base sigue siendo la de fondo oscuro: Pregúntale a tu Hato
+   también usa este botón y su panel no cambió de color. */
 .vision-btn-reserve {
+  margin-top: auto;
   display: block;
   text-align: center;
-  border: 1px solid var(--home-petroleo);
-  color: var(--home-petroleo);
+  border: 1px solid var(--home-brote);
+  color: var(--home-brote);
   font-weight: 700;
   font-size: 0.95rem;
   padding: 12px 14px;
@@ -309,6 +312,17 @@
 }
 
 .vision-btn-reserve:hover {
+  background: rgba(108, 197, 150, 0.12);
+}
+
+/* Fierro Vision ahora va sobre fondo claro (#158). */
+.vision-premium .vision-btn-reserve {
+  margin-top: 0;
+  border-color: var(--home-petroleo);
+  color: var(--home-petroleo);
+}
+
+.vision-premium .vision-btn-reserve:hover {
   background: rgba(23, 101, 117, 0.08);
 }
 
