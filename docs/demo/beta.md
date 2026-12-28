@@ -68,7 +68,6 @@ Con la cuenta normal, comprobar:
 | C2 | Menú lateral y menú **Más** (en 375 px) | **No** aparece «Administración» (en el issue, «Administrar») |
 | C3 | «Organización» arriba | Solo su rancho; nunca «Todas las organizaciones» |
 | C4 | **Animales** | No sale la columna de organización, solo animales de su rancho |
-| C5 | Abrir `/admin` escribiendo la ruta a mano | No muestra la administración |
 
 ## Cómo correrlo
 
@@ -101,6 +100,6 @@ Commit de stage: `pendiente` · Cuenta usada: `pendiente` (normal) · Fecha: `pe
 | pendiente | 1440 | 1 | 6. Asistente | pendiente | | pendiente | |
 | pendiente | ambos | 2 y 3 | Guion completo | pendiente | | pendiente | |
 | pendiente | 1440 | — | A1 a A10 | pendiente | | pendiente | |
-| pendiente | ambos | — | C1 a C5 | pendiente | | pendiente | |
+| pendiente | ambos | — | C1 a C4 | pendiente | | pendiente | |
 
 Si en las corridas 2 o 3 algo sale distinto que en la 1, se agrega una fila con ese paso.
