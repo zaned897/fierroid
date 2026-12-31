@@ -197,6 +197,7 @@ def test_org_isolation_server_source_and_discard_idempotence(world):
     main.app.dependency_overrides[main.current_user] = lambda: replace(users[0], is_superuser=True)
     assert client.get('/v1/dinero/propuestas').status_code == 400
     assert client.get('/v1/dinero/propuestas?org=los-encinos').status_code == 200
+    assert client.post(path + '/descartar?org=org-inexistente').status_code == 422
 
 
 @pytest.mark.parametrize('body,raw,edits', [

@@ -542,6 +542,8 @@ def discard_money_proposal(proposal_id: UUID, user: CurrentUser,
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except dinero.MovementConflict as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @app.post("/v1/dinero/movimientos/{movement_id}/anular", response_model=MovementOut)
