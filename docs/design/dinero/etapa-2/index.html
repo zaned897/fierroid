@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Fierro · Inversión · Maqueta #177</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="maqueta.css">
+  <script src="maqueta.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <div class="preview-tools" aria-label="Controles de la maqueta">
+    <strong>MAQUETA · DATOS DE EJEMPLO</strong>
+    <label>Detección
+      <select id="detection"><option value="on">Activada</option><option value="off">Apagada</option><option value="failed">Con fallo</option></select>
+    </label>
+    <button id="reset" type="button">Reiniciar ejemplo</button>
+  </div>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><span class="mark" role="img" aria-label="Fierro"></span><strong>FIERRO</strong></div>
+      <nav aria-label="Secciones del panel">
+        <span class="nav-reference"><span aria-hidden="true">⚖</span>Pesajes</span>
+        <span class="nav-reference"><span aria-hidden="true">♧</span>Animales</span>
+        <button type="button" data-view="money" aria-current="page"><span aria-hidden="true">▣</span>Inversión <span id="nav-count" class="nav-count" aria-label="3 propuestas pendientes">3</span></button>
+        <button type="button" data-view="diary"><span aria-hidden="true">▤</span>Diario</button>
+        <span class="nav-reference"><span aria-hidden="true">▢</span>Pregúntale</span>
+      </nav>
+      <p class="sidebar-caption">Vista de diseño<br>Sin conexión a tus datos</p>
+    </aside>
+    <div class="workspace">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="mark" aria-hidden="true"></span><strong>FIERRO</strong></div>
+        <div><small>Organización de ejemplo</small><strong>Los Encinos</strong></div>
+        <span class="account">Vista previa</span>
+      </header>
+      <main id="contenido" tabindex="-1">
+        <header class="page-heading"><div><p class="eyebrow">DEL DIARIO A TUS CUENTAS</p><h1 id="page-title">Inversión</h1></div><span class="date-label">Noviembre de 2026</span></header>
+        <p id="feedback" class="feedback" role="status" hidden></p>
+        <nav id="money-tabs" class="tabs" aria-label="Vistas de inversión">
+          <button id="summary-tab" type="button">Resumen</button>
+          <button id="pending-tab" type="button" aria-current="page">Por confirmar <span id="tab-count">3</span></button>
+        </nav>
+        <section id="inbox" aria-labelledby="inbox-title">
+          <header class="inbox-heading"><div><h2 id="inbox-title">Tú decides qué se registra.</h2><p>Estas propuestas vienen de tus notas. Todavía no cuentan en tu inversión.</p></div><span class="pending-label" id="pending-label">3 por revisar</span></header>
+          <div id="proposal-list" class="proposal-list"></div>
+          <p class="footnote">Al confirmar se conserva la nota original. Puedes corregir los datos antes de registrarlos.</p>
+        </section>
+        <section id="summary" aria-labelledby="summary-title" hidden>
+          <header class="inbox-heading"><div><h2 id="summary-title">Tu inversión confirmada</h2><p>Solo se cuentan los movimientos vigentes que tú confirmaste en esta maqueta.</p></div></header>
+          <dl class="summary-grid"><div><dt>Gastos confirmados</dt><dd id="total">$0</dd></div><div><dt>Compras confirmadas</dt><dd id="purchases">$0</dd></div><div><dt>Ventas confirmadas</dt><dd id="sales">$0</dd></div></dl>
+          <article class="ledger"><h3>Movimientos de ejemplo</h3><div role="region" aria-label="Movimientos confirmados" tabindex="0" class="table-scroll"><table><thead><tr><th scope="col">Concepto</th><th scope="col">Destino</th><th scope="col">Fecha</th><th scope="col" class="numeric">Monto</th><th scope="col">Acciones</th></tr></thead><tbody id="ledger-body"></tbody></table></div><p class="footnote">¿Te equivocaste? Usa «Eliminar» para anular el concepto y retirarlo del total. El registro original se conserva.</p><details id="voided-history" class="voided-history" hidden><summary id="voided-title">Ver conceptos anulados</summary><ul id="voided-list"></ul></details><p class="footnote">Las cifras de esta vista son de ejemplo. No se guarda ningún movimiento real.</p></article>
+        </section>
+        <section id="diary" aria-labelledby="diary-title" hidden>
+          <header class="inbox-heading"><div><h2 id="diary-title">Lo que pasó en el rancho</h2><p>15 de noviembre de 2026 · Nota de ejemplo ya guardada</p></div></header>
+          <article class="diary-entry"><header><span class="tag">Alimentación</span><time datetime="2026-11-15">15 nov 2026</time></header><p>Gasté tres mil pesos en alimento para todo el hato.</p><p class="footnote">La nota se conserva aunque descartes la propuesta.</p></article>
+          <p id="diary-notice" class="diary-notice" role="status">Encontré un gasto de <strong>$3,000</strong>.<button type="button" id="review-notice">Revisar propuesta <span aria-hidden="true">↗</span></button></p>
+        </section>
+      </main>
+    </div>
+  </div>
+  <template id="proposal-template">
+    <article class="proposal">
+      <header class="proposal-heading"><div><p class="eyebrow">GASTO PROPUESTO</p><h3></h3></div><span class="proposal-state"></span></header>
+      <div class="proposal-content">
+        <div class="amount-row"><strong class="amount"></strong><span class="amount-unit">MXN</span></div>
+        <div class="source"><p>Nota del Diario · <time datetime="2026-11-15">15 nov 2026</time></p><blockquote></blockquote></div>
+        <dl class="facts"><div><dt>Destino</dt><dd class="destination"></dd></div><div><dt>Fecha <span class="assumption">Asumida</span></dt><dd>15 nov 2026</dd></div><div><dt>Periodo</dt><dd class="period"></dd></div></dl>
+        <p class="assumption-note">La fecha se tomó del día de la nota. Puedes cambiarla.</p>
+        <p class="question" hidden></p>
+      </div>
+      <footer class="proposal-actions"><button type="button" class="primary" data-action="confirm">Confirmar</button><button type="button" data-action="edit">Editar</button><button type="button" class="text-button" data-action="discard">Descartar</button><span class="incomplete-hint" hidden>Completa los datos para confirmar.</span></footer>
+    </article>
+  </template>
+  <dialog id="edit-dialog" aria-labelledby="edit-title">
+    <form method="dialog" id="edit-form">
+      <header class="dialog-heading"><h1 id="edit-title">Revisar propuesta</h1><button type="submit" value="cancel" formnovalidate aria-label="Cerrar revisión" class="close-button">×</button></header>
+      <p class="dialog-note">Revisa los datos antes de confirmar. La nota original se conserva.</p>
+      <blockquote id="edit-source"></blockquote>
+      <fieldset class="choices"><legend>Tipo de movimiento</legend><label><input type="radio" name="kind" value="gasto" checked> Gasto</label><label><input type="radio" name="kind" value="compra"> Compra</label><label><input type="radio" name="kind" value="venta"> Venta</label></fieldset>
+      <label id="category-field">Categoría<select name="category"><option value="alimento">Alimento</option><option value="sanidad">Sanidad</option><option value="mano_obra">Mano de obra</option><option value="instalaciones">Instalaciones</option><option value="transporte">Transporte</option><option value="otros">Otros</option></select></label>
+      <div class="form-grid"><label>Monto en pesos<input id="edit-amount" name="amount" inputmode="decimal" autocomplete="off" placeholder="3,000.00" required autofocus><span class="field-help">Hasta dos decimales.</span></label><label>Fecha<input name="date" type="date" required></label></div>
+      <fieldset class="choices" id="scope-field"><legend>¿Para quién?</legend><label><input type="radio" name="scope" value="hato" checked> Todo el hato</label><label><input type="radio" name="scope" value="corral"> Un corral</label><label><input type="radio" name="scope" value="animales"> Animales</label></fieldset>
+      <label id="corral-field" hidden>Corral<input name="corral" autocomplete="off" maxlength="120"></label>
+      <label id="animals-field" hidden>Animal<select name="animal"><option value="">Elige un animal de ejemplo</option><option value="MX-0182">MX-0182</option><option value="MX-0183">MX-0183</option></select></label>
+      <div id="period-fields"><p class="period-label">Periodo del gasto <span id="period-required">(opcional)</span></p><div class="form-grid"><label>Desde<input type="date" name="start"></label><label>Hasta<input type="date" name="end"></label></div></div>
+      <p id="edit-question" class="question" hidden></p>
+      <p id="form-error" class="form-error" role="alert" hidden></p>
+      <footer class="dialog-actions"><button type="submit" value="cancel" formnovalidate>Cancelar</button><button type="submit" value="confirm" class="primary">Confirmar cambios</button></footer>
+      <p class="footnote">Maqueta: esta acción solo modifica los datos de ejemplo.</p>
+    </form>
+  </dialog>
+  <dialog id="discard-dialog" aria-labelledby="discard-title">
+    <form method="dialog" id="discard-form"><h1 id="discard-title">¿Descartar esta propuesta?</h1><p>La nota original del Diario se conserva. Este gasto no se agregará a tus cuentas.</p><footer class="dialog-actions"><button type="submit" value="cancel" autofocus>Conservar propuesta</button><button type="submit" value="discard" class="danger-button">Descartar propuesta</button></footer></form>
+  </dialog>
+  <dialog id="void-dialog" aria-labelledby="void-title">
+    <form method="dialog" id="void-form"><h1 id="void-title">¿Eliminar este concepto?</h1><p id="void-concept"></p><p>Se anulará el movimiento y dejará de contar en los totales. La nota del Diario y el registro original se conservarán.</p><footer class="dialog-actions"><button type="submit" value="cancel" autofocus>Conservar concepto</button><button type="submit" value="void" class="danger-button">Sí, anular movimiento</button></footer><p class="footnote">Maqueta: esta acción solo modifica los datos de ejemplo.</p></form>
+  </dialog>
+</body>
+</html>

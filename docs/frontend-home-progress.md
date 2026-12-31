@@ -1,5 +1,35 @@
 # Relevo del frontend del home
 
+## #177 — Maqueta local de la bandeja «Por confirmar»
+
+Unidad 0 del issue, en `agente/dinero-e2-bandeja`, desde `main` y sin dependencia
+de ejecucion de #176. [Maqueta y relevo](design/dinero/etapa-2/README.md).
+Disponible localmente en `http://localhost:5177/` mientras corre su servidor.
+
+Revision del dueno: el titulo y la navegacion pasan a **Inversión**. El resumen
+incorpora **Eliminar** para conceptos confirmados: confirmacion nativa, retirada
+del total mediante anulacion y registro conservado en un historial desplegable.
+Cancelar mantiene el concepto y su monto. La nota del Diario permanece.
+Se mantiene «Descartar» para propuestas pendientes. Sigue siendo una maqueta,
+sin borrados fisicos ni cambios a la API de anulaciones existente.
+
+Se prepararon las tarjetas con nota citada, supuestos y pregunta, el dialogo
+de revision/confirmacion, descarte que conserva la nota, contador, aviso del
+Diario y estados sin pendientes o sin deteccion. Son datos de ejemplo en memoria;
+no consume la API, no usa sesiones ni clave, no confirma dinero real.
+
+Verificado a 375, 390, 768 y 1440 px, sin desbordamiento horizontal; teclado,
+foco, validacion del monto y periodo, estados apagado/fallo y desaparicion del
+contador. Se corrigio el contraste de Diario en la barra movil. Sintaxis,
+ESLint del archivo, lint y build del frontend actual correctos. No se cambio
+`apps/web`, autenticacion ni backend. La entrega publica solo esta maqueta y su
+evidencia; el backend de #176 se conserva en su rama independiente.
+
+Estado: aprobacion visual del dueno recibida, incluido el ajuste a Inversión y
+Eliminar. El paso 0 de #177 esta aprobado. La siguiente unidad es integrar la bandeja autenticada con
+la API de #176; despues, Diario y asistente. #176 sigue sin merge y sin
+evaluacion con modelo real, por lo que esta maqueta no habilita etapa 2.
+
 ## 2026-11-18 — Diario del rancho (#150)
 
 Pantalla local en `codex/diario-rancho-web`, desde `main` `a447512`.
