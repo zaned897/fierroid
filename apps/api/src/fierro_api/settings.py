@@ -30,6 +30,8 @@ class Settings:
     # Asistente (#110). Sin clave, el endpoint responde 503: nunca inventa.
     anthropic_api_key: str = field(default="", repr=False)
     asistente_limite_diario: int = 200
+    # #176: activar solo despues de evaluar el extractor con notas de referencia.
+    dinero_propuestas_enabled: bool = False
     # Secreto compartido con el middleware de Vercel (#74). Con el, la API
     # confia en la IP que Vercel firma; sin el, usa la IP que ve Cloud Run.
     edge_secret: str = field(default="", repr=False)
@@ -57,6 +59,7 @@ class Settings:
             api_key_ttl_days=int(os.getenv("FIERRO_API_KEY_TTL_DAYS", "90")),
             anthropic_api_key=os.getenv("ANTHROPIC_API_KEY", "").strip(),
             asistente_limite_diario=int(os.getenv("FIERRO_ASISTENTE_LIMITE_DIARIO", "200")),
+            dinero_propuestas_enabled=os.getenv("FIERRO_DINERO_PROPUESTAS_ENABLED", "0") == "1",
             edge_secret=os.getenv("FIERRO_EDGE_SECRET", "").strip(),
         )
 

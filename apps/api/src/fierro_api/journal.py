@@ -59,6 +59,7 @@ def _animal_ids(cur: Any, org_id: int, tags: list[str]) -> list[int]:
 def add_journal_entry(
     dsn: str, *, org: str, author_id: int, entry_id: UUID, occurred_at: datetime,
     category: str, body: str, tags: list[str],
+    propose_money: bool = False,
 ) -> dict[str, Any]:
     """Entrada del diario con 0..n animales. Idempotente por `entry_id`."""
     import psycopg
@@ -80,6 +81,10 @@ def add_journal_entry(
                     "INSERT INTO journal_entry_animals(entry_id, animal_id, org_id) "
                     "VALUES (%s,%s,%s)", (entry_id, animal_id, org_id),
                 )
+            if propose_money:
+                from fierro_api.dinero_notas_worker import enqueue
+
+                enqueue(cur, entry_id, org_id, body, category)
         cur.execute(_SELECT + "WHERE e.entry_id=%s", (entry_id,))
         row = cur.fetchone()
         if row is None:
@@ -97,11 +102,13 @@ def add_journal_entry(
 def add_entry(
     dsn: str, *, org: str, tag: str, author_id: int, entry_id: UUID,
     occurred_at: datetime, category: str, body: str,
+    propose_money: bool = False,
 ) -> dict[str, Any]:
     """Anotación de un solo animal (ruta `/v1/animals/{tag_id}/journal`)."""
     return add_journal_entry(
         dsn, org=org, author_id=author_id, entry_id=entry_id,
         occurred_at=occurred_at, category=category, body=body, tags=[tag],
+        propose_money=propose_money,
     )
 
 

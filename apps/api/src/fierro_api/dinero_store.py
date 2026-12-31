@@ -71,44 +71,50 @@ def add(dsn: str, *, org: str, author_id: int, movement: MovementIn) -> dict[str
     import psycopg
     from psycopg.rows import dict_row
 
-    data = movement.model_dump()
     with psycopg.connect(dsn, row_factory=dict_row) as conn, conn.cursor() as cur:
-        org_id = _org_id(cur, org)
-        _lock_key(cur, movement.movement_id)
-        existing = _find(cur, movement.movement_id)
-        if existing is not None:
-            if existing["org_id"] != org_id or existing["author_id"] != author_id \
-                    or existing["voids_movement_id"] is not None \
-                    or any(existing[key] != data[key] for key in _FIELDS) \
-                    or set(existing["animals"]) != set(movement.animals):
-                raise MovementConflict("La clave ya corresponde a otro movimiento")
-            return _public(existing)
-        animal_ids = _animals(cur, org_id, movement.animals)
-        if movement.kind in ("compra", "venta"):
-            # Serializa la comprobación y la inserción para el mismo animal,
-            # incluso cuando aún no tiene movimientos que se puedan bloquear.
-            cur.execute("SELECT id FROM animals WHERE org_id=%s AND id=%s FOR UPDATE",
-                        (org_id, animal_ids[0]))
-            # Mismas reglas que dinero.py (#199): una compra y una venta vigentes
-            # como máximo, y la venta no antes de la compra.
-            cur.execute("SELECT m.kind, m.occurred_on FROM money_movements_ledger m "
-                        "JOIN money_movement_animals ma ON ma.movement_id=m.movement_id "
-                        "AND ma.org_id=m.org_id WHERE m.org_id=%s AND ma.animal_id=%s "
-                        "AND m.kind IN ('compra','venta') AND m.estado='confirmado'",
-                        (org_id, animal_ids[0]))
-            for previo in cur.fetchall():
-                if previo["kind"] == movement.kind:
-                    raise MovementConflict(f"El animal ya tiene una {movement.kind} vigente")
-                if movement.kind == "venta" and movement.occurred_on < previo["occurred_on"]:
-                    raise MovementConflict("La venta no puede tener fecha anterior a la compra")
-                if movement.kind == "compra" and movement.occurred_on > previo["occurred_on"]:
-                    raise MovementConflict("La compra no puede tener fecha posterior a la venta")
-        if movement.source_entry_id is not None:
-            cur.execute("SELECT 1 FROM journal_entries WHERE entry_id=%s AND org_id=%s",
-                        (movement.source_entry_id, org_id))
-            if cur.fetchone() is None:
-                raise ValueError("La nota de origen no existe en esta organización")
-        return _insert(cur, data, org_id, author_id, animal_ids)
+        return add_in_transaction(cur, org_id=_org_id(cur, org), author_id=author_id,
+                                  movement=movement)
+
+
+def add_in_transaction(cur: Any, *, org_id: int, author_id: int,
+                       movement: MovementIn) -> dict[str, Any]:
+    """Mismas reglas para captura manual y confirmacion atomica de propuestas."""
+    data = movement.model_dump()
+    _lock_key(cur, movement.movement_id)
+    existing = _find(cur, movement.movement_id)
+    if existing is not None:
+        if existing["org_id"] != org_id or existing["author_id"] != author_id \
+                or existing["voids_movement_id"] is not None \
+                or any(existing[key] != data[key] for key in _FIELDS) \
+                or set(existing["animals"]) != set(movement.animals):
+            raise MovementConflict("La clave ya corresponde a otro movimiento")
+        return _public(existing)
+    animal_ids = _animals(cur, org_id, movement.animals)
+    if movement.kind in ("compra", "venta"):
+        # Serializa la comprobación y la inserción para el mismo animal,
+        # incluso cuando aún no tiene movimientos que se puedan bloquear.
+        cur.execute("SELECT id FROM animals WHERE org_id=%s AND id=%s FOR UPDATE",
+                    (org_id, animal_ids[0]))
+        # Mismas reglas que dinero.py (#199): una compra y una venta vigentes
+        # como máximo, y la venta no antes de la compra.
+        cur.execute("SELECT m.kind, m.occurred_on FROM money_movements_ledger m "
+                    "JOIN money_movement_animals ma ON ma.movement_id=m.movement_id "
+                    "AND ma.org_id=m.org_id WHERE m.org_id=%s AND ma.animal_id=%s "
+                    "AND m.kind IN ('compra','venta') AND m.estado='confirmado'",
+                    (org_id, animal_ids[0]))
+        for previo in cur.fetchall():
+            if previo["kind"] == movement.kind:
+                raise MovementConflict(f"El animal ya tiene una {movement.kind} vigente")
+            if movement.kind == "venta" and movement.occurred_on < previo["occurred_on"]:
+                raise MovementConflict("La venta no puede tener fecha anterior a la compra")
+            if movement.kind == "compra" and movement.occurred_on > previo["occurred_on"]:
+                raise MovementConflict("La compra no puede tener fecha posterior a la venta")
+    if movement.source_entry_id is not None:
+        cur.execute("SELECT 1 FROM journal_entries WHERE entry_id=%s AND org_id=%s",
+                    (movement.source_entry_id, org_id))
+        if cur.fetchone() is None:
+            raise ValueError("La nota de origen no existe en esta organización")
+    return _insert(cur, data, org_id, author_id, animal_ids)
 
 
 def void(dsn: str, *, org: str, author_id: int, original_id: UUID,

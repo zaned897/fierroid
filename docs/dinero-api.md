@@ -1,5 +1,9 @@
 # Captura de dinero — etapa 1 (#173)
 
+Las propuestas generadas desde notas del Diario (#176), su revision y la cola
+se documentan en [Propuestas de dinero](dinero-propuestas.md). Llegan apagadas
+hasta completar la evaluacion con el modelo real; la captura manual sigue disponible.
+
 La migración 014 agrega un ledger por organización. 012 y 013 quedan reservadas
 para búsqueda y adjuntos. La especificación usada es el cuerpo de #173 y la épica
 #123; `docs/finanzas/modelo-dinero.md`, citado por el issue, no existe en la base

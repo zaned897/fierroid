@@ -53,6 +53,7 @@ services:
       FIERRO_GOOGLE_CLIENT_ID: ${FIERRO_GOOGLE_CLIENT_ID:-}
       # Vacio => el asistente responde 503 y la PWA dice que no esta disponible.
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      FIERRO_DINERO_PROPUESTAS_ENABLED: ${FIERRO_DINERO_PROPUESTAS_ENABLED:-0}
     ports:
       - "${FIERRO_API_PORT:-8000}:8000"
     depends_on:
@@ -61,6 +62,23 @@ services:
       migrate:
         condition: service_completed_successfully
     restart: unless-stopped
+
+  money-proposals:
+    profiles: ["money"]
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    command: ["fierro-money-proposals", "--watch"]
+    environment:
+      FIERRO_API_DSN: *db-dsn
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      FIERRO_DINERO_PROPUESTAS_ENABLED: ${FIERRO_DINERO_PROPUESTAS_ENABLED:-0}
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: "no"
 
   agent:
     profiles: ["mock"]

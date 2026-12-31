@@ -18,6 +18,7 @@ from fierro_api import admin as admin_mod
 from fierro_api import animals as animals_mod
 from fierro_api import demo as demo_mod
 from fierro_api import dinero as cuentas
+from fierro_api import dinero_notas_store as propuestas
 from fierro_api import dinero_store as dinero
 from fierro_api.auth import (
     AuthError,
@@ -38,6 +39,7 @@ from fierro_api.dinero_models import (
     PriceHistory,
     VoidIn,
 )
+from fierro_api.dinero_notas_models import ProposalConfirmIn, ProposalOut, ProposalPage
 from fierro_api.settings import Settings
 from fierro_api.store import SALUD_CAMPOS, build_store
 
@@ -500,6 +502,48 @@ def post_money(body: MovementIn, user: CurrentUser,
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
+@app.get('/v1/dinero/propuestas', response_model=ProposalPage)
+def get_money_proposals(
+    user: CurrentUser, org: str | None = Query(default=None),
+    estado: Literal['propuesto', 'confirmado', 'descartado', 'todos'] = 'propuesto',
+    limit: int = Query(default=20, ge=1, le=100), cursor: str | None = Query(default=None),
+) -> dict[str, Any]:
+    rows = propuestas.listar(_require_postgres(), org=_write_scope(user, org), estado=estado,
+                             limit=limit + 1, before=_journal_cursor(cursor))
+    next_cursor = None
+    if len(rows) > limit:
+        rows = rows[:limit]
+        next_cursor = _encode_cursor({'captured_at': rows[-1]['created_at'],
+                                      'event_id': rows[-1]['proposal_id']})
+    return {'propuestas': rows, 'next_cursor': next_cursor}
+
+
+@app.post('/v1/dinero/propuestas/{proposal_id}/confirmar', response_model=ProposalOut)
+def confirm_money_proposal(proposal_id: UUID, body: ProposalConfirmIn, user: CurrentUser,
+                           org: str | None = Query(default=None)) -> dict[str, Any]:
+    try:
+        return propuestas.confirmar(_require_postgres(), org=_write_scope(user, org),
+                                    proposal_id=proposal_id, author_id=user.id, edits=body)
+    except dinero.MovementMissing as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except dinero.MovementConflict as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.post('/v1/dinero/propuestas/{proposal_id}/descartar', response_model=ProposalOut)
+def discard_money_proposal(proposal_id: UUID, user: CurrentUser,
+                           org: str | None = Query(default=None)) -> dict[str, Any]:
+    try:
+        return propuestas.descartar(_require_postgres(), org=_write_scope(user, org),
+                                    proposal_id=proposal_id, author_id=user.id)
+    except dinero.MovementMissing as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except dinero.MovementConflict as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
 @app.post("/v1/dinero/movimientos/{movement_id}/anular", response_model=MovementOut)
 def void_money(movement_id: UUID, body: VoidIn, user: CurrentUser,
                org: str | None = Query(default=None)) -> dict[str, Any]:
@@ -664,6 +708,7 @@ def post_journal(
         return journal.add_journal_entry(
             _require_postgres(), org=_write_scope(user, org), author_id=user.id,
             tags=tags, **data,
+            propose_money=settings.dinero_propuestas_enabled,
         )
     except journal.EntryConflict as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
@@ -717,6 +762,7 @@ def post_animal_journal(
         return journal.add_entry(
             _require_postgres(), org=_write_scope(user, org), tag=tag_id,
             author_id=user.id, **body.model_dump(),
+            propose_money=settings.dinero_propuestas_enabled,
         )
     except journal.EntryConflict as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc

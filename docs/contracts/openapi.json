@@ -33,7 +33,6 @@
         "properties": {
           "file": {
             "contentMediaType": "application/octet-stream",
-            "format": "binary",
             "title": "File",
             "type": "string"
           }
@@ -850,6 +849,477 @@
           "history"
         ],
         "title": "PriceHistory",
+        "type": "object"
+      },
+      "ProposalConfirmIn": {
+        "additionalProperties": false,
+        "description": "Solo campos editables. Id, autor, org y fuente los fija el servidor.",
+        "properties": {
+          "amount_mxn": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Mxn"
+          },
+          "animals": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Animals",
+            "type": "array"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "enum": [
+                  "alimento",
+                  "sanidad",
+                  "mano_obra",
+                  "instalaciones",
+                  "transporte",
+                  "otros"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "corral": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Corral"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "gasto",
+                  "compra",
+                  "venta"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "occurred_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occurred On"
+          },
+          "period_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period End"
+          },
+          "period_start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Start"
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "enum": [
+                  "animales",
+                  "corral",
+                  "hato"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scope"
+          },
+          "weight_kg": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Kg"
+          }
+        },
+        "title": "ProposalConfirmIn",
+        "type": "object"
+      },
+      "ProposalData": {
+        "additionalProperties": false,
+        "properties": {
+          "amount_mxn": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Amount Mxn"
+          },
+          "animals": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Animals",
+            "type": "array"
+          },
+          "category": {
+            "anyOf": [
+              {
+                "enum": [
+                  "alimento",
+                  "sanidad",
+                  "mano_obra",
+                  "instalaciones",
+                  "transporte",
+                  "otros"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "corral": {
+            "anyOf": [
+              {
+                "maxLength": 120,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Corral"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "gasto",
+                  "compra",
+                  "venta"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "occurred_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occurred On"
+          },
+          "period_end": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period End"
+          },
+          "period_start": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period Start"
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "enum": [
+                  "animales",
+                  "corral",
+                  "hato"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scope"
+          },
+          "weight_kg": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight Kg"
+          }
+        },
+        "title": "ProposalData",
+        "type": "object"
+      },
+      "ProposalOut": {
+        "properties": {
+          "campos_pendientes": {
+            "items": {
+              "enum": [
+                "kind",
+                "category",
+                "amount_mxn",
+                "weight_kg",
+                "occurred_on",
+                "period_start",
+                "period_end",
+                "scope",
+                "corral",
+                "animals"
+              ],
+              "type": "string"
+            },
+            "title": "Campos Pendientes",
+            "type": "array"
+          },
+          "campos_supuestos": {
+            "items": {
+              "enum": [
+                "kind",
+                "category",
+                "amount_mxn",
+                "weight_kg",
+                "occurred_on",
+                "period_start",
+                "period_end",
+                "scope",
+                "corral",
+                "animals"
+              ],
+              "type": "string"
+            },
+            "title": "Campos Supuestos",
+            "type": "array"
+          },
+          "confirmed_movement": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MovementOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "confirmed_movement_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed Movement Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data": {
+            "$ref": "#/components/schemas/ProposalData"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "model_version": {
+            "title": "Model Version",
+            "type": "string"
+          },
+          "nota_original": {
+            "title": "Nota Original",
+            "type": "string"
+          },
+          "org": {
+            "title": "Org",
+            "type": "string"
+          },
+          "pregunta": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pregunta"
+          },
+          "proposal_id": {
+            "format": "uuid",
+            "title": "Proposal Id",
+            "type": "string"
+          },
+          "resolved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved At"
+          },
+          "resolved_by": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved By"
+          },
+          "source_entry_id": {
+            "format": "uuid",
+            "title": "Source Entry Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "propuesto",
+              "confirmado",
+              "descartado"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "proposal_id",
+          "source_entry_id",
+          "org",
+          "status",
+          "data",
+          "campos_supuestos",
+          "campos_pendientes",
+          "pregunta",
+          "model",
+          "model_version",
+          "created_at",
+          "confirmed_movement_id",
+          "resolved_at",
+          "resolved_by",
+          "nota_original"
+        ],
+        "title": "ProposalOut",
+        "type": "object"
+      },
+      "ProposalPage": {
+        "properties": {
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "propuestas": {
+            "items": {
+              "$ref": "#/components/schemas/ProposalOut"
+            },
+            "title": "Propuestas",
+            "type": "array"
+          }
+        },
+        "required": [
+          "propuestas",
+          "next_cursor"
+        ],
+        "title": "ProposalPage",
         "type": "object"
       },
       "RanchIn": {
@@ -2674,6 +3144,233 @@
           }
         ],
         "summary": "Get Money Price"
+      }
+    },
+    "/v1/dinero/propuestas": {
+      "get": {
+        "operationId": "get_money_proposals_v1_dinero_propuestas_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "org",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Org"
+            }
+          },
+          {
+            "in": "query",
+            "name": "estado",
+            "required": false,
+            "schema": {
+              "default": "propuesto",
+              "enum": [
+                "propuesto",
+                "confirmado",
+                "descartado",
+                "todos"
+              ],
+              "title": "Estado",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Money Proposals"
+      }
+    },
+    "/v1/dinero/propuestas/{proposal_id}/confirmar": {
+      "post": {
+        "operationId": "confirm_money_proposal_v1_dinero_propuestas__proposal_id__confirmar_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "proposal_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Proposal Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "org",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Org"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProposalConfirmIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Confirm Money Proposal"
+      }
+    },
+    "/v1/dinero/propuestas/{proposal_id}/descartar": {
+      "post": {
+        "operationId": "discard_money_proposal_v1_dinero_propuestas__proposal_id__descartar_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "proposal_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Proposal Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "org",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Org"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProposalOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Discard Money Proposal"
       }
     },
     "/v1/hato/dinero": {
