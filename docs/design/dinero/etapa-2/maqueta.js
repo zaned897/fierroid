@@ -17,6 +17,8 @@ let available = true;
 const form = $("#edit-form");
 const edit = $("#edit-dialog");
 const discard = $("#discard-dialog");
+const voidDialog = $("#void-dialog");
+let selectedMovement = null;
 
 function destination(item) {
   return item.scope === "hato" ? "Todo el hato" : item.scope === "corral" ? `Corral ${item.corral}` : item.animal;
@@ -40,7 +42,7 @@ function render() {
   $("#summary").hidden = view !== "money" || moneyView !== "summary";
   $("#diary").hidden = view !== "diary";
   $("#money-tabs").hidden = view !== "money";
-  $("#page-title").textContent = view === "money" ? "Dinero" : "Diario";
+  $("#page-title").textContent = view === "money" ? "Inversión" : "Diario";
   for (const button of document.querySelectorAll("[data-view]")) {
     if (button.dataset.view === view) button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
@@ -72,22 +74,45 @@ function render() {
     }
     $("#proposal-list").append(card);
   }
+  const active = confirmed.filter((item) => !item.voided);
   for (const [kind, target] of [["gasto", "#total"], ["compra", "#purchases"], ["venta", "#sales"]]) {
-    const cents = confirmed.filter((item) => item.kind === kind).reduce((sum, item) => sum + Math.round(Number(item.amount) * 100), 0);
+    const cents = active.filter((item) => item.kind === kind).reduce((sum, item) => sum + Math.round(Number(item.amount) * 100), 0);
     $(target).textContent = money.format(cents / 100);
   }
   $("#ledger-body").replaceChildren();
-  for (const item of confirmed) {
+  for (const item of active) {
     const row = document.createElement("tr");
     for (const text of [`${types[item.kind]}${item.kind === "gasto" ? ` · ${labels[item.category]}` : ""}`, destination(item), item.date, money.format(item.amount)]) {
       const cell = document.createElement("td"); cell.textContent = text; row.append(cell);
     }
+    row.lastElementChild.className = "numeric";
+    const actions = document.createElement("td");
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "remove-concept";
+    remove.textContent = "Eliminar";
+    remove.setAttribute("aria-label", `Eliminar concepto de ${item.kind === "gasto" ? labels[item.category].toLowerCase() : types[item.kind].toLowerCase()} por ${money.format(item.amount)}`);
+    remove.addEventListener("click", () => {
+      selectedMovement = item;
+      $("#void-concept").textContent = `${types[item.kind]}${item.kind === "gasto" ? ` · ${labels[item.category]}` : ""} · ${money.format(item.amount)} · ${destination(item)}`;
+      voidDialog.showModal();
+    });
+    actions.append(remove); row.append(actions);
     $("#ledger-body").append(row);
   }
-  if (!confirmed.length) {
+  if (!active.length) {
     const row = document.createElement("tr"); const cell = document.createElement("td");
-    cell.colSpan = 4; cell.textContent = "Todavía no has confirmado movimientos en este ejemplo.";
+    cell.colSpan = 5; cell.textContent = confirmed.length ? "No tienes conceptos vigentes en este ejemplo." : "Todavía no has confirmado movimientos en este ejemplo.";
     row.append(cell); $("#ledger-body").append(row);
+  }
+  const voided = confirmed.filter((item) => item.voided);
+  $("#voided-history").hidden = !voided.length;
+  $("#voided-title").textContent = `Ver conceptos anulados (${voided.length})`;
+  $("#voided-list").replaceChildren();
+  for (const item of voided) {
+    const entry = document.createElement("li");
+    entry.textContent = `${types[item.kind]}${item.kind === "gasto" ? ` · ${labels[item.category]}` : ""} · ${money.format(item.amount)} · ${item.date} · Anulado`;
+    $("#voided-list").append(entry);
   }
 }
 
@@ -169,6 +194,16 @@ discard.addEventListener("close", () => {
   if (discard.returnValue === "discard") resolve(selected, "discard");
   discard.returnValue = "";
 });
+voidDialog.addEventListener("close", () => {
+  if (voidDialog.returnValue === "void" && selectedMovement && !selectedMovement.voided) {
+    selectedMovement.voided = true;
+    render();
+    feedback("Concepto anulado en el ejemplo. Ya no cuenta en el total; la nota y el registro original se conservan.");
+    $("#contenido").focus({ preventScroll: true });
+  }
+  voidDialog.returnValue = "";
+  selectedMovement = null;
+});
 for (const button of document.querySelectorAll("[data-view]")) button.addEventListener("click", () => {
   view = button.dataset.view; $("#feedback").hidden = true; render();
 });
@@ -178,7 +213,8 @@ $("#review-notice").addEventListener("click", () => { view = "money"; moneyView 
 $("#detection").addEventListener("change", () => { available = $("#detection").value === "on"; moneyView = "pending"; $("#feedback").hidden = true; render(); });
 function reset() {
   proposals = examples.map((item) => ({ kind: "gasto", category: "alimento", scope: "hato", date: "2026-11-15", ...item }));
-  confirmed = []; selected = null; view = "money"; moneyView = "pending"; available = true;
+  confirmed = []; selected = null; selectedMovement = null; view = "money"; moneyView = "pending"; available = true;
+  $("#voided-history").open = false;
   $("#detection").value = "on"; $("#feedback").hidden = true; render();
 }
 $("#reset").addEventListener("click", reset);

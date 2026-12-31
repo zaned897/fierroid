@@ -1,4 +1,4 @@
-# #177 · Unidad 0: maqueta de «Por confirmar»
+# #177 · Unidad 0: Inversión y propuestas «Por confirmar»
 
 Estado: propuesta visual interactiva, pendiente de aprobacion del dueno.
 Rama local: `agente/dinero-e2-bandeja`, sobre el backend local de #176 (`3f9c1ae`).
@@ -13,6 +13,16 @@ Sin push ni PR remoto. #176 sigue pendiente de evaluacion con modelo real y merg
 3. Aviso del Diario y estados sin pendientes, deteccion apagada o fallida: sin
    contador ni bandeja vacia. Los movimientos confirmados se muestran solo en el
    resumen de ejemplo. Descartar conserva la nota.
+
+Ajustes solicitados en la revision: el titulo, menu y resumen se llaman
+**Inversión**. Los conceptos confirmados tienen **Eliminar**, con confirmacion:
+la accion anula el movimiento, lo retira del total y conserva el original en
+«Ver conceptos anulados». Cancelar conserva tanto el concepto como el total.
+Las propuestas pendientes siguen usando «Descartar».
+
+Esta interaccion representa la anulacion que ya admite
+`POST /v1/dinero/movimientos/{id}/anular` en etapa 1; no se agregan borrados
+fisicos ni cambios al contrato. En esta maqueta todo sigue siendo en memoria.
 
 Todo se ejecuta **en memoria**: sin API, clave, sesion, almacenamiento ni llamadas
 al modelo. Recargar o «Reiniciar ejemplo» restablece los datos. El aviso superior
@@ -43,12 +53,20 @@ Se incluye su licencia original en `assets/INTER-LICENSE.txt`.
   periodo obligatorio y confirmacion con edicion a 3250.50 en el resumen de ejemplo.
 - Escape cierra el dialogo y devuelve el foco; el descarte inicia en la accion segura.
 - Descartar conserva la nota. Al resolver todos, desaparecen bandeja y contador.
+- Eliminar un confirmado recalcula el total, conserva el historial y no borra
+  la nota del Diario. Se probaron cancelar y confirmar la anulacion.
 - Deteccion apagada y con fallo ocultan contador, bandeja y aviso del Diario.
 - Consola sin errores ni advertencias al terminar la revision.
 
 Capturas de la maqueta (no de integracion con datos reales):
 [escritorio 1440](escritorio-1440.jpg), [celular 375](celular-375.jpg) y
 [formulario movil](revisar-celular-375.jpg).
+Tras la revision de Inversión: [eliminar en escritorio](resumen-eliminar-1440.jpg),
+[eliminar en celular](resumen-eliminar-375.jpg) y
+[confirmacion de anulacion movil](eliminar-concepto-375.jpg).
+Se verifico 3000 → cancelar → 3000, y 3000 → anular → 0, con original
+en historial y nota del Diario conservada. Escape no anula. En celular, el boton
+Eliminar queda visible sin desplazamiento horizontal de la tabla.
 
 ## Direccion visual
 

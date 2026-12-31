@@ -88,7 +88,13 @@ button.text-button { border-color: transparent; background: none; font-weight: 5
 table { width: 100%; border-collapse: collapse; text-align: left; font-size: .8rem; }
 th { padding: 12px; color: var(--muted); background: #f1f4f1; font-weight: 650; }
 td { padding: 14px 12px; border-bottom: 1px solid var(--line); }
-th:last-child, td:last-child { text-align: right; white-space: nowrap; }
+th.numeric, td.numeric { text-align: right; white-space: nowrap; }
+.ledger .remove-concept { color: #a33d26; background: white; font-size: .78rem; min-height: 44px; }
+.ledger th:last-child, .ledger td:last-child { text-align: end; }
+.voided-history { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); font-size: .8rem; }
+.voided-history summary { min-height: 44px; display: list-item; padding-block: 10px; color: var(--accent); cursor: pointer; font-weight: 650; }
+.voided-history ul { padding-left: 20px; color: var(--muted); }
+.voided-history li { padding-block: 5px; }
 .diary-entry header { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 18px; color: var(--muted); font-size: .75rem; }
 .tag { padding: 3px 8px; color: #316147; background: #f0f6f1; border-radius: 4px; }
 .diary-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 16px; padding: 10px 16px; background: #eaf2f1; border: 1px solid #bcd5d0; border-radius: 7px; font-size: .85rem; }
@@ -142,6 +148,9 @@ button.danger-button { background: #a33d26; border-color: #a33d26; color: white;
   .tabs { gap: 22px; }
   .summary-grid { grid-template-columns: 1fr; }
   .summary-grid > div, .ledger, .diary-entry { padding: 20px; }
+  .ledger :is(th, td):is(:nth-child(2), :nth-child(3)) { display: none; }
+  .ledger :is(th, td) { padding: 10px 8px; }
+  .ledger .remove-concept { padding: 8px 10px; }
   dialog form { padding: 20px; }
   .form-grid { grid-template-columns: 1fr; }
   .dialog-actions button { flex: 1; }

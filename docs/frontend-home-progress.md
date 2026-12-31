@@ -6,6 +6,13 @@ Unidad 0 del issue, en `agente/dinero-e2-bandeja`, basada en el backend local
 de #176 (`3f9c1ae`). [Maqueta y relevo](design/dinero/etapa-2/README.md).
 Disponible localmente en `http://localhost:5177/` mientras corre su servidor.
 
+Revision del dueno: el titulo y la navegacion pasan a **Inversión**. El resumen
+incorpora **Eliminar** para conceptos confirmados: confirmacion nativa, retirada
+del total mediante anulacion y registro conservado en un historial desplegable.
+Cancelar mantiene el concepto y su monto. La nota del Diario permanece.
+Se mantiene «Descartar» para propuestas pendientes. Sigue siendo una maqueta,
+sin borrados fisicos ni cambios a la API de anulaciones existente.
+
 Se prepararon las tarjetas con nota citada, supuestos y pregunta, el dialogo
 de revision/confirmacion, descarte que conserva la nota, contador, aviso del
 Diario y estados sin pendientes o sin deteccion. Son datos de ejemplo en memoria;
