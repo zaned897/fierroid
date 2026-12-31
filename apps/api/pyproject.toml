@@ -30,6 +30,7 @@ fierro-api = "fierro_api.main:main"
 fierro-api-migrate = "fierro_api.migrate:main"
 fierro-api-seed-tenants = "fierro_api.tenancy:main"
 fierro-api-user = "fierro_api.auth:main"
+fierro-money-proposals = "fierro_api.dinero_notas_worker:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
