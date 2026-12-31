@@ -1,0 +1,73 @@
+# #177 · Unidad 0: maqueta de «Por confirmar»
+
+Estado: propuesta visual interactiva, pendiente de aprobacion del dueno.
+Rama local: `agente/dinero-e2-bandeja`, sobre el backend local de #176 (`3f9c1ae`).
+Sin push ni PR remoto. #176 sigue pendiente de evaluacion con modelo real y merge.
+
+## Resultado revisable
+
+1. Bandeja y contador con nota original citada, fecha asumida resaltada y una
+   pregunta cuando falta monto o periodo. Las tarjetas usan `article` y container queries.
+2. Confirmar, editar y descartar datos de ejemplo. El dialogo usa formularios
+   nativos; la confirmacion incompleta requiere aclarar los datos antes de continuar.
+3. Aviso del Diario y estados sin pendientes, deteccion apagada o fallida: sin
+   contador ni bandeja vacia. Los movimientos confirmados se muestran solo en el
+   resumen de ejemplo. Descartar conserva la nota.
+
+Todo se ejecuta **en memoria**: sin API, clave, sesion, almacenamiento ni llamadas
+al modelo. Recargar o «Reiniciar ejemplo» restablece los datos. El aviso superior
+rotula la maqueta y contiene controles de revision; no forma parte del panel final.
+Los tres ejemplos proceden del fixture de #176 (01, 04 y 22), con ortografia
+legible; los importes no representan datos reales del usuario.
+
+## Abrir local
+
+Desde la raiz del checkout:
+
+```powershell
+py -3.12 -m http.server 5177 --bind 127.0.0.1 --directory docs/design/dinero/etapa-2
+```
+
+Abrir `http://localhost:5177/`. El servidor solo expone esta carpeta de maqueta.
+Los recursos de marca y fuente son copias locales de los que ya usa el proyecto.
+`assets/icon.png` y `assets/favicon.svg` proceden de `apps/web/public`;
+`inter-latin.woff2` procede de `@fontsource-variable/inter` del lockfile actual.
+Se incluye su licencia original en `assets/INTER-LICENSE.txt`.
+
+## Verificacion realizada
+
+- Sintaxis de `maqueta.js` y ESLint sobre ese archivo: correctos.
+- `pnpm lint` y `pnpm build` del frontend actual: correctos, sin cambios en `apps/web`.
+- Navegador: 375, 390, 768 y 1440 px, sin desbordamiento horizontal.
+- Se comprobaron monto obligatorio, agrupacion invalida (`3,00`), dos decimales,
+  periodo obligatorio y confirmacion con edicion a 3250.50 en el resumen de ejemplo.
+- Escape cierra el dialogo y devuelve el foco; el descarte inicia en la accion segura.
+- Descartar conserva la nota. Al resolver todos, desaparecen bandeja y contador.
+- Deteccion apagada y con fallo ocultan contador, bandeja y aviso del Diario.
+- Consola sin errores ni advertencias al terminar la revision.
+
+Capturas de la maqueta (no de integracion con datos reales):
+[escritorio 1440](escritorio-1440.jpg), [celular 375](celular-375.jpg) y
+[formulario movil](revisar-celular-375.jpg).
+
+## Direccion visual
+
+Se conserva la paleta de `dashboard.css` y la composicion de Dinero de etapa 1:
+verde bosque, fondo marfil, acciones petroleo, marca canonica y navegacion lateral.
+El enlace externo de referencia del issue no fue accesible; se reviso la copia
+versionada `docs/design/dinero/etapa-1/hato-escritorio.png` y el frontend actual.
+Se consultaron las guias Modern Web Guidance `dialog` y `card` mediante la CLI
+oficial antes de escribir la maqueta. El servicio de grafo local no respondio;
+se usaron busqueda local y lecturas del codigo existente.
+
+## Pendiente tras aprobar esta maqueta
+
+- Integrar la bandeja y contador en el panel autenticado con la API de #176.
+- Conectar ediciones/confirmacion/descarte reales y refresco de las cuentas/ficha.
+- Aviso del Diario cuando la generacion asincrona termine, sin inventar resultados.
+- Integracion del asistente y pruebas de igualdad de confirmacion entre panel y chat.
+- Pruebas de API simulada y real local, aislamiento y estados de red.
+
+No se habilita la deteccion real ni se declara terminado #177. El paso 0 del issue
+exige «Agregar la bandeja a la maqueta (...) y que el dueño la apruebe» antes de
+continuar con la integracion.
