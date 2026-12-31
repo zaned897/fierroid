@@ -1,8 +1,11 @@
 # #177 · Unidad 0: Inversión y propuestas «Por confirmar»
 
-Estado: propuesta visual interactiva, pendiente de aprobacion del dueno.
-Rama local: `agente/dinero-e2-bandeja`, sobre el backend local de #176 (`3f9c1ae`).
-Sin push ni PR remoto. #176 sigue pendiente de evaluacion con modelo real y merge.
+Estado: maqueta interactiva aprobada por el dueno, incluidos el nombre
+**Inversión** y la eliminacion de conceptos mediante anulacion.
+Rama: `agente/dinero-e2-bandeja`, desde `main`.
+Esta entrega contiene solo la maqueta y su evidencia; funciona sin backend.
+La integracion real depende de #176, que sigue pendiente de evaluacion con
+modelo real y merge.
 
 ## Resultado revisable
 
@@ -78,7 +81,7 @@ Se consultaron las guias Modern Web Guidance `dialog` y `card` mediante la CLI
 oficial antes de escribir la maqueta. El servicio de grafo local no respondio;
 se usaron busqueda local y lecturas del codigo existente.
 
-## Pendiente tras aprobar esta maqueta
+## Pendiente tras la aprobacion
 
 - Integrar la bandeja y contador en el panel autenticado con la API de #176.
 - Conectar ediciones/confirmacion/descarte reales y refresco de las cuentas/ficha.
@@ -86,6 +89,7 @@ se usaron busqueda local y lecturas del codigo existente.
 - Integracion del asistente y pruebas de igualdad de confirmacion entre panel y chat.
 - Pruebas de API simulada y real local, aislamiento y estados de red.
 
-No se habilita la deteccion real ni se declara terminado #177. El paso 0 del issue
-exige «Agregar la bandeja a la maqueta (...) y que el dueño la apruebe» antes de
-continuar con la integracion.
+La aprobacion del paso 0 de #177 ya fue recibida. No se habilita la deteccion
+real ni se declara terminado el issue: la bandeja autenticada, su conexion al
+Diario y las acciones desde el asistente siguen pendientes. Este avance se
+entrega como PR de maqueta para revision; no cierra #177.
